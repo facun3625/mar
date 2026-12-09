@@ -1,26 +1,118 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-cormorant), "Book Antiqua", Palatino, serif;
+  --font-sans: var(--font-average), "Book Antiqua", Palatino, serif;
+  --color-ink: #111111;
+  --color-sand: #e3ddd8;
+  --color-sand-soft: #f4f1ee;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-sand);
+}
+
+/* Etiquetas pequeñas en mayúsculas con tracking amplio (estilo del sitio de referencia) */
+.eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+/* Botón editorial: borde fino, mayúsculas */
+.btn {
+  display: inline-block;
+  border: 1px solid currentColor;
+  padding: 0.85rem 1.9rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.btn:hover {
+  background: var(--color-ink);
+  color: #fff;
+  border-color: var(--color-ink);
+}
+.btn-light:hover {
+  background: #fff;
+  color: var(--color-ink);
+  border-color: #fff;
+}
+
+/* ---- Hero: ráfaga a pantalla completa -> retrocede a una pared de tarjetas -> entra otro lote ----
+   El "escenario" tiene una tarjeta central con la proporción exacta de la pantalla (k vw x k svh).
+   Con scale(100/k) esa tarjeta llena toda la pantalla; con scale(1) se ve la pared completa. */
+.hw {
+  --k: 50;
+  --s: 2;
+  --gx: 3vw;
+  --gv: 4svh;
+  --cw: calc(var(--k) * 1vw);
+  --ch: calc(var(--k) * 1svh);
+  --step: calc(var(--ch) + var(--gv));
+}
+@media (max-width: 640px) {
+  .hw { --k: 64; --s: 1.5625; }
+}
+.hw-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: scale(1);
+  transition: transform 1s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.hw-stage.zoomed { transform: scale(var(--s)); }
+.hw-col {
+  position: absolute;
+  left: calc(var(--x) * (var(--cw) + var(--gx)));
+  top: calc(var(--o) * var(--step));
+  width: 0;
+  height: 0;
+  transition: transform 1.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.hw-col.up { transform: translateY(calc(var(--step) * -1)); }
+.hw-col.down { transform: translateY(var(--step)); }
+.hw-card {
+  position: absolute;
+  display: block;
+  width: var(--cw);
+  height: var(--ch);
+  left: calc(var(--cw) * -0.5);
+  top: calc(var(--ch) * -0.5 + var(--i) * var(--step));
+  overflow: hidden;
+  border-radius: 14px;
+  background: #1a1a1a;
+  transition: border-radius 1s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.hw-stage.zoomed .hw-card { border-radius: 0; }
+.hw-layer { transition: opacity 0.25s ease-in-out; } /* fundido muy corto entre imágenes */
+.hw.settle, .hw.settle * { transition: none !important; }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.fade-up {
+  animation: fade-up 0.9s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up { animation: none; }
+  .hw-stage, .hw-col, .hw-card, .hw-layer { transition: none; }
+  html { scroll-behavior: auto; }
 }

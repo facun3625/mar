@@ -1,0 +1,47 @@
+export type Block = { id: string; type: "image" | "video"; url: string };
+
+export type Category = { id: string; name: string; slug: string; position: number };
+
+export type Project = {
+  id: string;
+  title: string;
+  slug: string;
+  category_id: string | null;
+  disciplines: string;
+  description: string;
+  cover_url: string | null;
+  blocks: Block[];
+  published: boolean;
+  featured: boolean; // aparece en el slider de la Home
+  hero_url: string | null; // imagen horizontal opcional para el slider
+  position: number;
+  created_at: string;
+};
+
+export type Social = { label: string; url: string };
+
+export type About = {
+  id: number;
+  grid_columns: number; // 3 a 5, cards por fila en desktop
+  intro: string;
+  services: string[];
+  clients: string[];
+  email: string;
+  whatsapp: string; // número internacional, solo dígitos (ej. 447700900123)
+  whatsapp_message: string;
+  socials: Social[];
+  images: string[];
+};
+
+export const EMPTY_ABOUT: About = {
+  id: 1,
+  grid_columns: 4,
+  intro: "",
+  services: [],
+  clients: [],
+  email: "",
+  whatsapp: "",
+  whatsapp_message: "Hi! I found your website and I would like to know more.",
+  socials: [],
+  images: [],
+};

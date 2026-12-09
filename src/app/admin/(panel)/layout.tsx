@@ -1,0 +1,58 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import LogoutButton from "@/components/admin/LogoutButton";
+
+export const metadata = { title: "Admin", robots: { index: false } };
+
+const NAV = [
+  { href: "/admin", label: "Proyectos" },
+  { href: "/admin/categories", label: "Categorías" },
+  { href: "/admin/about", label: "Home y About" },
+];
+
+export default function PanelLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<p className="p-8 text-neutral-500">Cargando…</p>}>
+      <Guarded>{children}</Guarded>
+    </Suspense>
+  );
+}
+
+async function Guarded({ children }: { children: React.ReactNode }) {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    return (
+      <p className="p-8">
+        Falta configurar Supabase: copiá <code>.env.local.example</code> a <code>.env.local</code> y completá las claves.
+      </p>
+    );
+  }
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/admin/login");
+
+  return (
+    <div className="min-h-svh bg-neutral-50 text-neutral-900 font-sans">
+      <header className="border-b border-neutral-200 bg-white">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+          <span className="font-semibold">Admin</span>
+          <nav className="flex flex-1 flex-wrap gap-x-5 gap-y-1 text-sm">
+            {NAV.map((n) => (
+              <Link key={n.href} href={n.href} className="hover:underline">
+                {n.label}
+              </Link>
+            ))}
+            <Link href="/" target="_blank" className="text-neutral-500 hover:underline">
+              Ver sitio ↗
+            </Link>
+          </nav>
+          <LogoutButton />
+        </div>
+      </header>
+      <main className="mx-auto max-w-5xl px-4 py-6 md:py-10">{children}</main>
+    </div>
+  );
+}

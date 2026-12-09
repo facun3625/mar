@@ -1,0 +1,79 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import ShareButton from "@/components/ShareButton";
+import VideoEmbed from "@/components/VideoEmbed";
+import { getCategories, getProject, getProjects } from "@/lib/data";
+
+export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const p = await getProject(slug);
+  return p
+    ? { title: p.title, description: p.description.slice(0, 160), openGraph: { images: p.cover_url ? [p.cover_url] : [] } }
+    : {};
+}
+
+export default function ProjectPage({ params }: PageProps<"/[slug]">) {
+  return (
+    <Suspense fallback={<div className="h-svh" />}>
+      <ProjectContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProjectContent({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const [project, projects, categories] = await Promise.all([getProject(slug), getProjects(), getCategories()]);
+  if (!project) notFound();
+
+  const category = categories.find((c) => c.id === project.category_id);
+  const i = projects.findIndex((p) => p.id === project.id);
+  const next = projects.length > 1 ? projects[(i + 1) % projects.length] : null;
+
+  return (
+    <article>
+      {project.cover_url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={project.cover_url}
+          alt={project.title}
+          className="w-full h-[60svh] md:h-[85svh] object-cover mt-16 md:mt-20"
+        />
+      )}
+
+      <header className="mx-auto max-w-3xl px-6 pt-14 md:pt-20 pb-12 md:pb-16 text-center">
+        {category && <p className="eyebrow opacity-60 mb-4">{category.name}</p>}
+        <h1 className="font-display text-5xl md:text-7xl italic font-light leading-none">{project.title}</h1>
+        {project.disciplines && <p className="eyebrow mt-6 opacity-70 leading-relaxed">{project.disciplines}</p>}
+        {project.description && (
+          <p className="mt-10 text-base md:text-lg leading-[1.9] whitespace-pre-line text-left md:text-center">
+            {project.description}
+          </p>
+        )}
+        <ShareButton title={project.title} image={project.cover_url} />
+      </header>
+
+      {/* Fotos al 100% de ancho, una debajo de la otra */}
+      <div className="flex flex-col gap-2 md:gap-3">
+        {project.blocks.map((b) =>
+          b.type === "image" ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={b.id} src={b.url} alt="" loading="lazy" decoding="async" className="block w-full h-auto" />
+          ) : (
+            <VideoEmbed key={b.id} url={b.url} />
+          ),
+        )}
+      </div>
+
+      {next && (
+        <div className="mx-auto max-w-3xl px-6 pt-20 md:pt-28 text-center">
+          <p className="eyebrow opacity-60 mb-3">Next project</p>
+          <Link href={`/${next.slug}`} className="font-display text-4xl md:text-6xl italic hover:opacity-60 transition-opacity">
+            {next.title} ↳
+          </Link>
+        </div>
+      )}
+    </article>
+  );
+}
