@@ -1,0 +1,36 @@
+import type { Category as DbCategory, Project as DbProject, About as DbAbout } from "@/generated/prisma/client";
+import { EMPTY_ABOUT, type About, type Block, type Category, type Project, type Social } from "./types";
+
+export const toCategory = (c: DbCategory): Category => ({ id: c.id, name: c.name, slug: c.slug, position: c.position });
+
+export const toProject = (p: DbProject): Project => ({
+  id: p.id,
+  title: p.title,
+  slug: p.slug,
+  category_id: p.categoryId,
+  disciplines: p.disciplines,
+  description: p.description,
+  cover_url: p.coverUrl,
+  hero_url: p.heroUrl,
+  blocks: (p.blocks as unknown as Block[]) ?? [],
+  published: p.published,
+  featured: p.featured,
+  position: p.position,
+  created_at: p.createdAt.toISOString(),
+});
+
+export const toAbout = (a: DbAbout | null): About =>
+  a
+    ? {
+        id: a.id,
+        intro: a.intro,
+        services: a.services,
+        clients: a.clients,
+        images: a.images,
+        email: a.email,
+        whatsapp: a.whatsapp,
+        whatsapp_message: a.whatsappMessage,
+        socials: (a.socials as unknown as Social[]) ?? [],
+        grid_columns: a.gridColumns,
+      }
+    : EMPTY_ABOUT;

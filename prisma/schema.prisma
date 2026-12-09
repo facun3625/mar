@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  position  Int       @default(0)
+  createdAt DateTime  @default(now())
+  projects  Project[]
+}
+
+model Project {
+  id          String    @id @default(cuid())
+  title       String
+  slug        String    @unique
+  categoryId  String?
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  disciplines String    @default("")
+  description String    @default("")
+  coverUrl    String?
+  /// Imagen horizontal opcional para el slider de la Home
+  heroUrl     String?
+  /// [{ id, type: "image" | "video", url }]
+  blocks      Json      @default("[]")
+  published   Boolean   @default(true)
+  /// Aparece en el slider de la Home
+  featured    Boolean   @default(false)
+  position    Int       @default(0)
+  createdAt   DateTime  @default(now())
+}
+
+/// Una sola fila (id = 1): textos del About, contacto y ajustes del sitio
+model About {
+  id              Int      @id @default(1)
+  intro           String   @default("")
+  services        String[]
+  clients         String[]
+  images          String[]
+  email           String   @default("")
+  /// Número internacional, solo dígitos
+  whatsapp        String   @default("")
+  whatsappMessage String   @default("Hi! I found your website and I would like to know more.")
+  /// [{ label, url }]
+  socials         Json     @default("[]")
+  /// Cards por fila en desktop (3 a 5)
+  gridColumns     Int      @default(4)
+}

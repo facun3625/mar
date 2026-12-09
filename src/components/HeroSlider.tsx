@@ -107,7 +107,8 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
       aria-label={`Ver proyecto: ${current?.title}`}
     >
       {order &&
-        [at(c - 1), at(c), at(c + 1)].map((sl) => (
+        // con pocos proyectos las imágenes se repiten: se quitan duplicados para no repetir keys
+        [...new Map([at(c - 1), at(c), at(c + 1)].map((x) => [x.slug, x])).values()].map((sl) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={sl.slug}

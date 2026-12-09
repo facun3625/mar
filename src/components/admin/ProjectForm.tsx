@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
-import { toEmbedUrl, slugify } from "@/lib/video";
+import { getProjectAdmin, listCategoriesAdmin, saveProject } from "@/app/admin/actions";
+import { slugify, toEmbedUrl } from "@/lib/video";
 import { btnCls, btnGhost, Field, inputCls, UploadButton } from "./ui";
 import type { Block, Category, Project } from "@/lib/types";
 
@@ -23,7 +23,6 @@ const EMPTY: Form = {
 
 export default function ProjectForm({ id }: { id: string | null }) {
   const router = useRouter();
-  const supabase = createClient();
   const [form, setForm] = useState<Form>(EMPTY);
   const [cats, setCats] = useState<Category[]>([]);
   const [videoUrl, setVideoUrl] = useState("");
@@ -34,15 +33,13 @@ export default function ProjectForm({ id }: { id: string | null }) {
 
   useEffect(() => {
     (async () => {
-      const { data: c } = await supabase.from("categories").select("*").order("position");
-      setCats((c as Category[]) ?? []);
+      setCats(await listCategoriesAdmin());
       if (id) {
-        const { data } = await supabase.from("projects").select("*").eq("id", id).single();
-        if (data) setForm(data as Project);
+        const p = await getProjectAdmin(id);
+        if (p) setForm(p);
         setLoading(false);
       }
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
@@ -70,13 +67,10 @@ export default function ProjectForm({ id }: { id: string | null }) {
     if (!form.title.trim()) return setError("Poné un título.");
     setSaving(true);
     setError("");
-    const payload = { ...form, title: form.title.trim(), slug: slugify(form.slug || form.title) };
-    const { error } = id
-      ? await supabase.from("projects").update(payload).eq("id", id)
-      : await supabase.from("projects").insert({ ...payload, position: -1 });
-    if (error) {
+    const res = await saveProject(id, form);
+    if (!res.ok) {
       setSaving(false);
-      return setError(error.code === "23505" ? "Ya existe un proyecto con ese slug." : error.message);
+      return setError(res.error);
     }
     router.push("/admin");
     router.refresh();

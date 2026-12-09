@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getSession } from "@/lib/session";
 import LogoutButton from "@/components/admin/LogoutButton";
 
 export const metadata = { title: "Admin", robots: { index: false } };
@@ -21,18 +21,16 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
 }
 
 async function Guarded({ children }: { children: React.ReactNode }) {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+  if (!process.env.DATABASE_URL || !process.env.SESSION_SECRET) {
     return (
       <p className="p-8">
-        Falta configurar Supabase: copiá <code>.env.local.example</code> a <code>.env.local</code> y completá las claves.
+        Falta configurar el servidor: completá <code>DATABASE_URL</code> y <code>SESSION_SECRET</code> en el <code>.env</code>{" "}
+        (ver <code>.env.example</code>).
       </p>
     );
   }
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/admin/login");
+  const session = await getSession();
+  if (!session?.adminId) redirect("/admin/login");
 
   return (
     <div className="min-h-svh bg-neutral-50 text-neutral-900 font-sans">

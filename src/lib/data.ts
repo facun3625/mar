@@ -1,60 +1,51 @@
-import { createClient } from "@supabase/supabase-js";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { DEMO_ABOUT, DEMO_CATEGORIES, DEMO_PROJECTS } from "./demo";
-import { EMPTY_ABOUT, type About, type Category, type Project } from "./types";
+import { prisma } from "./prisma";
+import { toAbout, toCategory, toProject } from "./mappers";
+import type { About, Category, Project } from "./types";
 
-const LIFE = { stale: 30, revalidate: 30, expire: 3600 };
+// Todo el contenido público se cachea y se invalida al instante desde el panel
+// (los server actions llaman a updateTag(CONTENT_TAG)).
+export const CONTENT_TAG = "content";
+const LIFE = { stale: 300, revalidate: 3600, expire: 86400 };
 
-// Cliente público (sin cookies) para que las páginas se puedan cachear.
-function db() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return null;
-  return createClient(url, key, { auth: { persistSession: false } });
-}
+// Sin base de datos configurada se muestran datos de ejemplo.
+const hasDb = () => !!process.env.DATABASE_URL;
 
 export async function getCategories(): Promise<Category[]> {
   "use cache";
   cacheLife(LIFE);
-  const c = db();
-  if (!c) return DEMO_CATEGORIES;
-  const { data } = await c.from("categories").select("*").order("position").order("name");
-  return (data as Category[]) ?? [];
+  cacheTag(CONTENT_TAG);
+  if (!hasDb()) return DEMO_CATEGORIES;
+  const rows = await prisma.category.findMany({ orderBy: [{ position: "asc" }, { name: "asc" }] });
+  return rows.map(toCategory);
 }
 
 export async function getProjects(): Promise<Project[]> {
   "use cache";
   cacheLife(LIFE);
-  const c = db();
-  if (!c) return DEMO_PROJECTS;
-  const { data } = await c
-    .from("projects")
-    .select("*")
-    .eq("published", true)
-    .order("position")
-    .order("created_at", { ascending: false });
-  return (data as Project[]) ?? [];
+  cacheTag(CONTENT_TAG);
+  if (!hasDb()) return DEMO_PROJECTS;
+  const rows = await prisma.project.findMany({
+    where: { published: true },
+    orderBy: [{ position: "asc" }, { createdAt: "desc" }],
+  });
+  return rows.map(toProject);
 }
 
 export async function getProject(slug: string): Promise<Project | null> {
   "use cache";
   cacheLife(LIFE);
-  const c = db();
-  if (!c) return DEMO_PROJECTS.find((p) => p.slug === slug) ?? null;
-  const { data } = await c
-    .from("projects")
-    .select("*")
-    .eq("slug", slug)
-    .eq("published", true)
-    .maybeSingle();
-  return (data as Project) ?? null;
+  cacheTag(CONTENT_TAG);
+  if (!hasDb()) return DEMO_PROJECTS.find((p) => p.slug === slug) ?? null;
+  const row = await prisma.project.findFirst({ where: { slug, published: true } });
+  return row ? toProject(row) : null;
 }
 
 export async function getAbout(): Promise<About> {
   "use cache";
   cacheLife(LIFE);
-  const c = db();
-  if (!c) return DEMO_ABOUT;
-  const { data } = await c.from("about").select("*").eq("id", 1).maybeSingle();
-  return (data as About) ?? EMPTY_ABOUT;
+  cacheTag(CONTENT_TAG);
+  if (!hasDb()) return DEMO_ABOUT;
+  return toAbout(await prisma.about.findUnique({ where: { id: 1 } }));
 }

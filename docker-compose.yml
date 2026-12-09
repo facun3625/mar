@@ -1,0 +1,22 @@
+# Base de datos local / del VPS. La password sale del .env (POSTGRES_PASSWORD).
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: mar-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mar_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: mar_db
+    ports:
+      - "5440:5432"
+    volumes:
+      - mar_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mar_user -d mar_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mar_pgdata:

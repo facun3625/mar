@@ -2,25 +2,21 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { deleteProject, listProjectsAdmin, reorderProjects, setPublished } from "@/app/admin/actions";
 import { btnCls, btnGhost } from "@/components/admin/ui";
 import type { Category, Project } from "@/lib/types";
 
 export default function ProjectsAdmin() {
-  const supabase = createClient();
   const [projects, setProjects] = useState<Project[]>([]);
   const [cats, setCats] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    const [p, c] = await Promise.all([
-      supabase.from("projects").select("*").order("position").order("created_at", { ascending: false }),
-      supabase.from("categories").select("*"),
-    ]);
-    setProjects((p.data as Project[]) ?? []);
-    setCats((c.data as Category[]) ?? []);
+    const r = await listProjectsAdmin();
+    setProjects(r.projects);
+    setCats(r.categories);
     setLoading(false);
-  }, [supabase]);
+  }, []);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -29,22 +25,22 @@ export default function ProjectsAdmin() {
 
   async function remove(p: Project) {
     if (!confirm(`¿Eliminar "${p.title}"? No se puede deshacer.`)) return;
-    await supabase.from("projects").delete().eq("id", p.id);
+    await deleteProject(p.id);
     load();
   }
 
   async function togglePublished(p: Project) {
-    await supabase.from("projects").update({ published: !p.published }).eq("id", p.id);
+    await setPublished(p.id, !p.published);
     load();
   }
 
-  // Intercambia la posición con el vecino para reordenar el portfolio
+  // Intercambia la posición con el vecino para reordenar los trabajos
   async function move(i: number, dir: -1 | 1) {
     const j = i + dir;
     if (j < 0 || j >= projects.length) return;
     const list = [...projects];
     [list[i], list[j]] = [list[j], list[i]];
-    await Promise.all(list.map((p, idx) => supabase.from("projects").update({ position: idx }).eq("id", p.id)));
+    await reorderProjects(list.map((p) => p.id));
     load();
   }
 

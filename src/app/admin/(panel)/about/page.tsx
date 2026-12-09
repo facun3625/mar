@@ -1,29 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { getAboutAdmin, saveAbout } from "@/app/admin/actions";
 import { btnCls, btnGhost, Field, inputCls, UploadButton } from "@/components/admin/ui";
 import { EMPTY_ABOUT, type About } from "@/lib/types";
 
 const lines = (v: string) => v.split("\n").map((s) => s.trim()).filter(Boolean);
 
 export default function AboutAdmin() {
-  const supabase = createClient();
   const [a, setA] = useState<About>(EMPTY_ABOUT);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState("");
 
   useEffect(() => {
-    supabase
-      .from("about")
-      .select("*")
-      .eq("id", 1)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data) setA(data as About);
-        setLoading(false);
-      });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    getAboutAdmin().then((data) => {
+      setA(data);
+      setLoading(false);
+    });
   }, []);
 
   const set = <K extends keyof About>(k: K, v: About[K]) => setA((x) => ({ ...x, [k]: v }));
@@ -31,8 +24,8 @@ export default function AboutAdmin() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setStatus("Guardando…");
-    const { error } = await supabase.from("about").upsert({ ...a, id: 1 });
-    setStatus(error ? `Error: ${error.message}` : "Guardado ✓");
+    const r = await saveAbout(a);
+    setStatus(r.ok ? "Guardado ✓" : `Error: ${r.error}`);
   }
 
   if (loading) return <p className="text-neutral-500">Cargando…</p>;
