@@ -141,6 +141,9 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
         </div>
       )}
 
+      {/* Degradé superior: asegura que el menú (blanco) se lea aunque la foto sea clara */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-36 bg-gradient-to-b from-black/55 via-black/20 to-transparent" />
+
       {/* Degradé inferior para leer el nombre sobre la imagen a pantalla completa */}
       <div
         className={`pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/50 to-transparent transition-opacity duration-700 ${zoomed ? "opacity-100" : "opacity-0"}`}

@@ -10,6 +10,7 @@ const NAV = [
   { href: "/admin", label: "Proyectos" },
   { href: "/admin/categories", label: "Categorías" },
   { href: "/admin/about", label: "Home y About" },
+  { href: "/admin/account", label: "Cuenta" },
 ];
 
 export default function PanelLayout({ children }: { children: React.ReactNode }) {

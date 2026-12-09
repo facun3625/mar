@@ -12,6 +12,15 @@ const LINKS = [
   { href: "/#contact", label: "Contact" },
 ];
 
+function UserIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+    </svg>
+  );
+}
+
 export default function Header({ email, socials = [] }: { email?: string; socials?: Social[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -38,7 +47,7 @@ export default function Header({ email, socials = [] }: { email?: string; social
     <>
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        light ? "bg-transparent text-white" : "bg-white/95 text-ink backdrop-blur"
+        light ? "bg-transparent text-white [text-shadow:0_1px_14px_rgba(0,0,0,0.45)] [&_svg]:drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]" : "bg-white/95 text-ink backdrop-blur"
       }`}
     >
       <div className="mx-auto flex h-16 md:h-20 max-w-[1600px] items-center justify-between px-5 md:px-10">
@@ -52,16 +61,23 @@ export default function Header({ email, socials = [] }: { email?: string; social
               key={l.href}
               href={l.href}
               className={`font-display text-lg font-semibold lowercase tracking-[0.04em] transition-opacity ${
-                active(l.href) ? "opacity-100" : "opacity-60 hover:opacity-100"
+                active(l.href) ? "opacity-100" : `${light ? "opacity-85" : "opacity-60"} hover:opacity-100`
               }`}
             >
               {l.label}
             </Link>
           ))}
+          <Link href="/admin/login" aria-label="Acceso administrador" title="Acceso administrador" className={`flex items-center transition-opacity hover:opacity-100 ${light ? "opacity-85" : "opacity-60"}`}>
+            <UserIcon />
+          </Link>
         </nav>
 
+        <div className="flex items-center md:hidden">
+        <Link href="/admin/login" aria-label="Acceso administrador" onClick={() => setOpen(false)} className="p-2 opacity-80">
+          <UserIcon />
+        </Link>
         <button
-          className="md:hidden -mr-2 p-2"
+          className="-mr-2 p-2"
           aria-label={open ? "Cerrar menú" : "Abrir menú"}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
@@ -72,8 +88,8 @@ export default function Header({ email, socials = [] }: { email?: string; social
             <span className={`block h-px bg-current transition-transform ${open ? "-translate-y-[7px] -rotate-45" : ""}`} />
           </span>
         </button>
+        </div>
       </div>
-
     </header>
 
     {/* Menú móvil: pantalla completa. Va FUERA del <header> porque el backdrop-blur del header

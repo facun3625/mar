@@ -1,11 +1,12 @@
 "use server";
 
+import bcrypt from "bcryptjs";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { CONTENT_TAG } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
 import { toAbout, toCategory, toProject } from "@/lib/mappers";
-import { deleteSession, getSession } from "@/lib/session";
+import { createSession, deleteSession, getSession } from "@/lib/session";
 import { toEmbedUrl, slugify } from "@/lib/video";
 import type { About, Block, Category, Project, Social } from "@/lib/types";
 
@@ -22,6 +23,40 @@ type Result = { ok: true } | { ok: false; error: string };
 export async function logout() {
   await deleteSession();
   redirect("/admin/login");
+}
+
+/* ---------- Cuenta (email y contraseña del admin) ---------- */
+
+export type AccountState = { ok: boolean; message: string } | null;
+
+export async function changeAccount(_prev: AccountState, form: FormData): Promise<AccountState> {
+  const s = await getSession();
+  if (!s?.adminId) return { ok: false, message: "La sesión venció. Volvé a entrar." };
+
+  const current = String(form.get("current") ?? "");
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const next = String(form.get("next") ?? "");
+  const repeat = String(form.get("repeat") ?? "");
+
+  const admin = await prisma.adminUser.findUnique({ where: { id: s.adminId } });
+  if (!admin || !(await bcrypt.compare(current, admin.passwordHash))) {
+    return { ok: false, message: "La contraseña actual no es correcta." };
+  }
+  if (!/^\S+@\S+\.\S+$/.test(email)) return { ok: false, message: "El email no es válido." };
+  if (next) {
+    if (next.length < 8) return { ok: false, message: "La contraseña nueva debe tener al menos 8 caracteres." };
+    if (next !== repeat) return { ok: false, message: "Las contraseñas nuevas no coinciden." };
+  }
+  try {
+    await prisma.adminUser.update({
+      where: { id: admin.id },
+      data: { email, ...(next ? { passwordHash: await bcrypt.hash(next, 10) } : {}) },
+    });
+  } catch (e) {
+    return { ok: false, message: isUnique(e) ? "Ese email ya está en uso." : "No se pudo guardar." };
+  }
+  await createSession(admin.id, email); // la sesión toma el email nuevo
+  return { ok: true, message: next ? "Listo: email y contraseña actualizados." : "Listo: email actualizado." };
 }
 
 /* ---------- Proyectos ---------- */
