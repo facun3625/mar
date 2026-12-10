@@ -303,7 +303,7 @@ export async function testStorage(): Promise<Result> {
     await c.send(new DeleteObjectCommand({ Bucket: cfg.bucket, Key }));
   } catch (e) {
     const m = (e as Error).message || "";
-    return { ok: false, error: /AccessDenied|Forbidden|InvalidAccessKeyId|SignatureDoesNotMatch/i.test(m) ? "Credenciales o permisos incorrectos (revisá el token y que tenga acceso a este bucket)." : /NoSuchBucket/i.test(m) ? "No existe un bucket con ese nombre." : /EPROTO|ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ETIMEDOUT|ssl|certificate/i.test(m) ? "No se pudo llegar a Cloudflare: revisá que el Account ID sea correcto." : `No se pudo conectar: ${m.slice(0, 120)}` };
+    return { ok: false, error: /Access ?Denied|Forbidden|InvalidAccessKeyId|SignatureDoesNotMatch|Unauthorized/i.test(m) ? "Cloudflare rechazó el acceso. Revisá que el token tenga permiso «Object Read & Write» sobre este bucket y que pegaste el Secret Access Key (no el «Token value»)." : /NoSuchBucket/i.test(m) ? "No existe un bucket con ese nombre." : /EPROTO|ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ETIMEDOUT|ssl|certificate/i.test(m) ? "No se pudo llegar a Cloudflare: revisá que el Account ID sea correcto." : `No se pudo conectar: ${m.slice(0, 120)}` };
   }
   return { ok: true };
 }
