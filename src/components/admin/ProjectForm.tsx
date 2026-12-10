@@ -41,6 +41,16 @@ export default function ProjectForm({ id }: { id: string | null }) {
         setLoading(false);
       }
     })();
+    // Next conserva en memoria las páginas ya visitadas (y su estado) y las oculta al salir.
+    // Al ocultarse se limpia: "Nuevo" vuelve en blanco y "Editar" vuelve a cargar los datos guardados.
+    return () => {
+      setSaving(false);
+      setError("");
+      setVideoUrl("");
+      setVideoErr("");
+      if (id) setLoading(true);
+      else setForm({ ...EMPTY, blocks: [] });
+    };
   }, [id]);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
