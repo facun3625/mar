@@ -9,7 +9,7 @@ const MAX = 15; // proyectos por visita
 const BURST = 5; // imágenes a pantalla completa antes de retroceder
 const INTERVAL = 2000; // ms por imagen en la ráfaga
 const subscribe = () => () => {};
-const RANGE = [-2, -1, 0, 1, 2];
+const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, k) => from + k);
 
 // Orden aleatorio, calculado una sola vez por visita en el navegador.
 // En el servidor devuelve null: el hero arranca negro y entra al hidratar.
@@ -39,7 +39,10 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
     () => false,
   );
   const n = order?.length ?? 0;
-  const wall = n >= 6 && !reduced; // la "pared" necesita variedad de imágenes
+  // Pasos que avanza la pared al retroceder. Con pocos proyectos (n <= ráfaga) un paso volvería a la misma
+  // imagen con la que empezó el lote; con dos, el lote nuevo arranca en la 2.ª (a b c d -> empieza en b).
+  const m = n > 0 && n <= BURST ? 2 : 1;
+  const wall = n >= 3 && !reduced; // con menos de 3 proyectos no hay variedad para armar la "pared"
 
   const [phase, setPhase] = useState<Phase>("slides");
   const [c, setC] = useState(0); // índice de la imagen central
@@ -51,7 +54,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
     let t: ReturnType<typeof setTimeout>;
     if (phase === "slides") {
       t = setTimeout(() => {
-        if (wall && s + 1 >= BURST) setPhase("out");
+        if (wall && s + 1 >= Math.min(BURST, n)) setPhase("out");
         else {
           setS((x) => x + 1);
           setC((x) => x + 1);
@@ -63,7 +66,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
       t = setTimeout(() => {
         // Las columnas ya se desplazaron un paso: se reinician sin animación
         // con el contenido ya intercambiado, así no se nota el salto.
-        setC((x) => x + 1);
+        setC((x) => x + m);
         setS(0);
         setCycle((x) => x + 1);
         setPhase("settle");
@@ -74,7 +77,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
       t = setTimeout(() => setPhase("slides"), 1000); // entra el lote nuevo
     }
     return () => clearTimeout(t);
-  }, [phase, s, n, wall]);
+  }, [phase, s, n, wall, m]);
 
   const at = (i: number) => order![((i % n) + n) % n];
   const zoomed = !wall || phase === "slides" || phase === "in";
@@ -121,21 +124,21 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
   );
 
   return (
-    <section className={`hw relative h-svh min-h-[480px] w-full overflow-hidden bg-black text-white ${phase === "settle" ? "settle" : ""}`}>
+    <section style={{ "--m": m } as React.CSSProperties} className={`hw relative h-svh min-h-[480px] w-full overflow-hidden bg-black text-white ${phase === "settle" ? "settle" : ""}`}>
       {order && (
         <div className={`hw-stage ${zoomed ? "zoomed" : ""}`}>
           {wall && (
             <>
               <div className={`hw-col ${drifting ? "down" : ""}`} style={{ "--x": -1, "--o": 0.5 } as React.CSSProperties}>
-                {RANGE.map((i) => card(at(3 - cycle + i), i, `l${i}`))}
+                {range(-2 - m, 2).map((i) => card(at(3 - m * cycle + i), i, `l${i}`))}
               </div>
               <div className={`hw-col ${drifting ? "up" : ""}`} style={{ "--x": 1, "--o": -0.5 } as React.CSSProperties}>
-                {RANGE.map((i) => card(at(7 + cycle + i), i, `r${i}`))}
+                {range(-2, 2 + m).map((i) => card(at(7 + m * cycle + i), i, `r${i}`))}
               </div>
             </>
           )}
           <div className={`hw-col ${drifting ? "up" : ""}`} style={{ "--x": 0, "--o": 0 } as React.CSSProperties}>
-            {wall && RANGE.filter((i) => i !== 0).map((i) => card(at(c + i), i, `c${i}`))}
+            {wall && range(-2, 2 + m).filter((i) => i !== 0).map((i) => card(at(c + i), i, `c${i}`))}
             {centerCard}
           </div>
         </div>

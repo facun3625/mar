@@ -11,5 +11,6 @@ export default function EditProject({ params }: PageProps<"/admin/projects/[id]"
 
 async function Loader({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <ProjectForm id={id === "new" ? null : id} />;
+  // key: cada proyecto (y "nuevo") tiene su propio formulario; así nunca se arrastran datos del anterior.
+  return <ProjectForm key={id} id={id === "new" ? null : id} />;
 }

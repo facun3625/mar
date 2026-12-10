@@ -24,7 +24,7 @@ const EMPTY: Form = {
 
 export default function ProjectForm({ id }: { id: string | null }) {
   const router = useRouter();
-  const [form, setForm] = useState<Form>(EMPTY);
+  const [form, setForm] = useState<Form>({ ...EMPTY, blocks: [] });
   const [cats, setCats] = useState<Category[]>([]);
   const [videoUrl, setVideoUrl] = useState("");
   const [videoErr, setVideoErr] = useState("");
