@@ -79,6 +79,9 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
     return () => clearTimeout(t);
   }, [phase, s, n, wall, m]);
 
+  // Sin proyectos con imagen (sitio recién instalado): un bloque oscuro en vez de romper la página.
+  if (slides.length === 0) return <section className="hw h-[55svh] min-h-[360px] w-full bg-ink" aria-hidden="true" />;
+
   const at = (i: number) => order![((i % n) + n) % n];
   const zoomed = !wall || phase === "slides" || phase === "in";
   const drifting = phase === "drift";
