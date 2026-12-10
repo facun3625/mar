@@ -1,17 +1,9 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
-import LogoutButton from "@/components/admin/LogoutButton";
+import AdminNav from "@/components/admin/AdminNav";
 
 export const metadata = { title: "Admin", robots: { index: false } };
-
-const NAV = [
-  { href: "/admin", label: "Proyectos" },
-  { href: "/admin/categories", label: "Categorías" },
-  { href: "/admin/about", label: "Home y About" },
-  { href: "/admin/account", label: "Cuenta" },
-];
 
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -35,23 +27,10 @@ async function Guarded({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-svh bg-neutral-50 text-neutral-900 font-sans">
-      <header className="border-b border-neutral-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <span className="font-semibold">Admin</span>
-          <nav className="flex flex-1 flex-wrap gap-x-5 gap-y-1 text-sm">
-            {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="hover:underline">
-                {n.label}
-              </Link>
-            ))}
-            <Link href="/" target="_blank" className="text-neutral-500 hover:underline">
-              Ver sitio ↗
-            </Link>
-          </nav>
-          <LogoutButton />
-        </div>
-      </header>
-      <main className="mx-auto max-w-5xl px-4 py-6 md:py-10">{children}</main>
+      <AdminNav email={session.email ?? ""} />
+      <main className="px-5 py-8 md:ml-64 md:px-12 md:py-12">
+        <div className="mx-auto max-w-5xl">{children}</div>
+      </main>
     </div>
   );
 }

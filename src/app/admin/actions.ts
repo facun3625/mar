@@ -7,6 +7,7 @@ import { CONTENT_TAG } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
 import { toAbout, toCategory, toProject } from "@/lib/mappers";
 import { createSession, deleteSession, getSession } from "@/lib/session";
+import { cleanRich } from "@/lib/richtext";
 import { toEmbedUrl, slugify } from "@/lib/video";
 import type { About, Block, Category, Project, Social } from "@/lib/types";
 
@@ -70,6 +71,21 @@ export async function listProjectsAdmin(): Promise<{ projects: Project[]; catego
   return { projects: p.map(toProject), categories: c.map(toCategory) };
 }
 
+// Slider de la Home: agregar/quitar un proyecto y/o cambiar su imagen horizontal.
+export async function setSlider(id: string, featured: boolean, heroUrl?: string | null): Promise<Result> {
+  await requireAdmin();
+  if (featured) {
+    const n = await prisma.project.count({ where: { featured: true, NOT: { id } } });
+    if (n >= 15) return { ok: false, error: "El slider admite hasta 15 proyectos." };
+  }
+  await prisma.project.update({
+    where: { id },
+    data: { featured, ...(!featured ? { heroUrl: null } : heroUrl !== undefined ? { heroUrl: uploadUrl(heroUrl) } : {}) },
+  });
+  done();
+  return { ok: true };
+}
+
 export async function getProjectAdmin(id: string): Promise<Project | null> {
   await requireAdmin();
   const p = await prisma.project.findUnique({ where: { id } });
@@ -94,7 +110,7 @@ export async function saveProject(id: string | null, input: ProjectInput): Promi
     slug: slugify(input.slug || title) || "proyecto",
     categoryId: input.category_id || null,
     disciplines: input.disciplines?.trim() ?? "",
-    description: input.description ?? "",
+    description: cleanRich(input.description ?? ""),
     coverUrl: uploadUrl(input.cover_url),
     heroUrl: input.featured ? uploadUrl(input.hero_url) : null,
     blocks: cleanBlocks(input.blocks) as unknown as object,
@@ -190,7 +206,7 @@ export async function saveAbout(a: About): Promise<Result> {
     .map((s) => ({ label: s.label.trim(), url: s.url.trim() }))
     .filter((s) => s.label && /^https?:\/\//i.test(s.url));
   const data = {
-    intro: a.intro ?? "",
+    intro: cleanRich(a.intro ?? ""),
     services: list(a.services),
     clients: list(a.clients),
     images: (a.images ?? []).filter((u) => u.startsWith("/uploads/")),

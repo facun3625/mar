@@ -1,5 +1,6 @@
 "use client";
 
+import RichTextEditor from "@/components/admin/RichTextEditor";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getProjectAdmin, listCategoriesAdmin, saveProject } from "@/app/admin/actions";
@@ -103,7 +104,7 @@ export default function ProjectForm({ id }: { id: string | null }) {
       </div>
 
       <Field label="Texto explicativo">
-        <textarea className={`${inputCls} min-h-40`} value={form.description} onChange={(e) => set("description", e.target.value)} />
+        <RichTextEditor value={form.description} onChange={(html) => set("description", html)} />
       </Field>
 
       <section className="space-y-3">

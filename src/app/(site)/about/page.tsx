@@ -1,3 +1,4 @@
+import { cleanRich } from "@/lib/richtext";
 import type { Metadata } from "next";
 import { getAbout } from "@/lib/data";
 
@@ -17,7 +18,7 @@ export default async function AboutPage() {
           <img src={main} alt="" className="w-full h-auto md:sticky md:top-28" />
         )}
         <div className={main ? "" : "md:col-span-2 max-w-3xl mx-auto"}>
-          <div className="space-y-6 text-base md:text-lg leading-[1.9] whitespace-pre-line">{about.intro}</div>
+          <div className="text-base md:text-lg leading-[1.9] [&_p]:mb-6" dangerouslySetInnerHTML={{ __html: cleanRich(about.intro) }} />
 
           {about.services.length > 0 && (
             <section className="mt-14">

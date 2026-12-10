@@ -1,3 +1,5 @@
+import { cleanRich } from "@/lib/richtext";
+import { stripTags } from "@/lib/richtext-shared";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -10,7 +12,7 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
   const { slug } = await params;
   const p = await getProject(slug);
   return p
-    ? { title: p.title, description: p.description.slice(0, 160), openGraph: { images: p.cover_url ? [p.cover_url] : [] } }
+    ? { title: p.title, description: stripTags(p.description).slice(0, 160), openGraph: { images: p.cover_url ? [p.cover_url] : [] } }
     : {};
 }
 
@@ -47,9 +49,10 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
         <h1 className="font-display text-5xl md:text-7xl italic font-light leading-none">{project.title}</h1>
         {project.disciplines && <p className="eyebrow mt-6 opacity-70 leading-relaxed">{project.disciplines}</p>}
         {project.description && (
-          <p className="mt-10 text-base md:text-lg leading-[1.9] whitespace-pre-line text-left md:text-center">
-            {project.description}
-          </p>
+          <div
+            className="mt-10 text-base md:text-lg leading-[1.9] text-left md:text-center [&_p]:mb-5 [&_p:last-child]:mb-0"
+            dangerouslySetInnerHTML={{ __html: cleanRich(project.description) }}
+          />
         )}
         <ShareButton title={project.title} image={project.cover_url} />
       </header>

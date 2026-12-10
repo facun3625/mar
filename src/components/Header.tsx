@@ -8,6 +8,7 @@ import type { Social } from "@/lib/types";
 
 const LINKS = [
   { href: "/", label: "Home" },
+  { href: "/#work", label: "Portfolio" },
   { href: "/about", label: "About" },
   { href: "/#contact", label: "Contact" },
 ];
@@ -41,7 +42,7 @@ export default function Header({ email, socials = [] }: { email?: string; social
     };
   }, [open]);
 
-  const active = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const active = (href: string) => (href === "/" ? pathname === "/" : href.includes("#") ? false : pathname.startsWith(href));
 
   return (
     <>
