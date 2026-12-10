@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Average, Cormorant_Garamond } from "next/font/google";
-import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
+import { getAbout } from "@/lib/data";
 import "./globals.css";
 
 const average = Average({ variable: "--font-average", subsets: ["latin"], weight: "400" });
@@ -11,10 +11,14 @@ const cormorant = Cormorant_Garamond({
   style: ["normal", "italic"],
 });
 
-export const metadata: Metadata = {
-  title: { default: `${SITE_NAME} — ${SITE_TAGLINE}`, template: `%s — ${SITE_NAME}` },
-  description: "Portfolio de fotografía y branding.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const a = await getAbout();
+  return {
+    title: { default: a.site_title, template: `%s — ${a.logo_text}` },
+    description: a.site_description,
+    icons: a.favicon_url ? { icon: a.favicon_url, apple: a.favicon_url } : { icon: "/default-favicon.ico" },
+  };
+}
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 

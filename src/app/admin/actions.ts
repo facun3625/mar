@@ -7,6 +7,10 @@ import { CONTENT_TAG } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
 import { toAbout, toCategory, toProject } from "@/lib/mappers";
 import { createSession, deleteSession, getSession } from "@/lib/session";
+import { ownMedia, getR2Config, clearStorageCache } from "@/lib/storage-config";
+import { s3For } from "@/lib/storage";
+import { encryptSecret } from "@/lib/crypto";
+import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { cleanRich } from "@/lib/richtext";
 import { toEmbedUrl, slugify } from "@/lib/video";
 import type { About, Block, Category, Project, Social } from "@/lib/types";
@@ -74,6 +78,8 @@ export async function listProjectsAdmin(): Promise<{ projects: Project[]; catego
 // Slider de la Home: agregar/quitar un proyecto y/o cambiar su imagen horizontal.
 export async function setSlider(id: string, featured: boolean, heroUrl?: string | null): Promise<Result> {
   await requireAdmin();
+  const own = await ownMedia();
+  const uploadUrl = (u: string | null) => (own(u) ? u : null);
   if (featured) {
     const n = await prisma.project.count({ where: { featured: true, NOT: { id } } });
     if (n >= 15) return { ok: false, error: "El slider admite hasta 15 proyectos." };
@@ -94,15 +100,17 @@ export async function getProjectAdmin(id: string): Promise<Project | null> {
 
 export type ProjectInput = Omit<Project, "id" | "created_at" | "position">;
 
-function cleanBlocks(blocks: Block[]): Block[] {
+type Own = Awaited<ReturnType<typeof ownMedia>>;
+function cleanBlocks(blocks: Block[], own: Own): Block[] {
   return (blocks ?? [])
-    .filter((b) => (b.type === "image" && b.url?.startsWith("/uploads/")) || (b.type === "video" && !!toEmbedUrl(b.url)))
+    .filter((b) => (b.type === "image" && own(b.url)) || (b.type === "video" && !!toEmbedUrl(b.url)))
     .map((b) => ({ id: String(b.id), type: b.type, url: String(b.url).trim() }));
 }
-const uploadUrl = (u: string | null) => (u && u.startsWith("/uploads/") ? u : null);
 
 export async function saveProject(id: string | null, input: ProjectInput): Promise<Result> {
   await requireAdmin();
+  const own = await ownMedia();
+  const uploadUrl = (u: string | null) => (own(u) ? u : null);
   const title = input.title?.trim();
   if (!title) return { ok: false, error: "Poné un título." };
   const data = {
@@ -113,7 +121,7 @@ export async function saveProject(id: string | null, input: ProjectInput): Promi
     description: cleanRich(input.description ?? ""),
     coverUrl: uploadUrl(input.cover_url),
     heroUrl: input.featured ? uploadUrl(input.hero_url) : null,
-    blocks: cleanBlocks(input.blocks) as unknown as object,
+    blocks: cleanBlocks(input.blocks, own) as unknown as object,
     published: !!input.published,
     featured: !!input.featured,
   };
@@ -199,8 +207,23 @@ export async function getAboutAdmin(): Promise<About> {
   return toAbout(await prisma.about.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } }));
 }
 
+export async function saveSite(a: Pick<About, "site_title" | "site_description" | "logo_text" | "favicon_url">): Promise<Result> {
+  await requireAdmin();
+  const own = await ownMedia();
+  const data = {
+    siteTitle: (a.site_title ?? "").trim() || "Mar Mendez",
+    siteDescription: (a.site_description ?? "").trim(),
+    logoText: (a.logo_text ?? "").trim() || "Mar Mendez",
+    faviconUrl: own(a.favicon_url) ? a.favicon_url : null,
+  };
+  await prisma.about.upsert({ where: { id: 1 }, update: data, create: { id: 1, ...data } });
+  done();
+  return { ok: true };
+}
+
 export async function saveAbout(a: About): Promise<Result> {
   await requireAdmin();
+  const own = await ownMedia();
   const list = (v: string[]) => (v ?? []).map((s) => s.trim()).filter(Boolean);
   const socials: Social[] = (a.socials ?? [])
     .map((s) => ({ label: s.label.trim(), url: s.url.trim() }))
@@ -209,7 +232,7 @@ export async function saveAbout(a: About): Promise<Result> {
     intro: cleanRich(a.intro ?? ""),
     services: list(a.services),
     clients: list(a.clients),
-    images: (a.images ?? []).filter((u) => u.startsWith("/uploads/")),
+    images: (a.images ?? []).filter((u) => own(u)),
     email: a.email?.trim() ?? "",
     whatsapp: (a.whatsapp ?? "").replace(/\D/g, ""),
     whatsappMessage: a.whatsapp_message ?? "",
@@ -218,5 +241,69 @@ export async function saveAbout(a: About): Promise<Result> {
   };
   await prisma.about.upsert({ where: { id: 1 }, update: data, create: { id: 1, ...data } });
   done();
+  return { ok: true };
+}
+
+/* ---------- Almacenamiento (Cloudflare R2) ---------- */
+
+export type StorageForm = { account_id: string; access_key_id: string; bucket: string; public_url: string; has_secret: boolean; source: "panel" | "env" | "none" };
+
+export async function getStorageAdmin(): Promise<StorageForm> {
+  await requireAdmin();
+  const s = await prisma.storage.findUnique({ where: { id: 1 } });
+  const fromPanel = !!(s && s.accountId && s.accessKeyId && s.secretEnc && s.bucket && s.publicUrl);
+  const active = await getR2Config();
+  return {
+    account_id: s?.accountId ?? "",
+    access_key_id: s?.accessKeyId ?? "",
+    bucket: s?.bucket ?? "",
+    public_url: s?.publicUrl ?? "",
+    has_secret: !!s?.secretEnc,
+    source: fromPanel ? "panel" : active ? "env" : "none",
+  };
+}
+
+type StorageInput = { account_id: string; access_key_id: string; secret?: string; bucket: string; public_url: string };
+
+export async function saveStorage(input: StorageInput): Promise<Result> {
+  await requireAdmin();
+  const data = {
+    accountId: input.account_id.trim(),
+    accessKeyId: input.access_key_id.trim(),
+    bucket: input.bucket.trim(),
+    publicUrl: input.public_url.trim().replace(/\/+$/, ""),
+  };
+  if (data.publicUrl && !/^https:\/\/[^\s]+$/i.test(data.publicUrl)) return { ok: false, error: "La URL pública debe empezar con https://" };
+  const secretEnc = input.secret?.trim() ? encryptSecret(input.secret.trim()) : undefined; // vacío = conservar el guardado
+  await prisma.storage.upsert({
+    where: { id: 1 },
+    update: { ...data, ...(secretEnc ? { secretEnc } : {}) },
+    create: { id: 1, ...data, secretEnc: secretEnc ?? "" },
+  });
+  clearStorageCache();
+  return { ok: true };
+}
+
+export async function disconnectStorage(): Promise<Result> {
+  await requireAdmin();
+  await prisma.storage.deleteMany({});
+  clearStorageCache();
+  return { ok: true };
+}
+
+// Sube y borra un archivito de prueba para confirmar que las credenciales y el bucket funcionan.
+export async function testStorage(): Promise<Result> {
+  await requireAdmin();
+  const cfg = await getR2Config();
+  if (!cfg) return { ok: false, error: "Falta completar y guardar la configuración." };
+  const Key = `_test/${crypto.randomUUID()}.txt`;
+  try {
+    const c = s3For(cfg);
+    await c.send(new PutObjectCommand({ Bucket: cfg.bucket, Key, Body: "ok", ContentType: "text/plain" }));
+    await c.send(new DeleteObjectCommand({ Bucket: cfg.bucket, Key }));
+  } catch (e) {
+    const m = (e as Error).message || "";
+    return { ok: false, error: /AccessDenied|Forbidden|InvalidAccessKeyId|SignatureDoesNotMatch/i.test(m) ? "Credenciales o permisos incorrectos (revisá el token y que tenga acceso a este bucket)." : /NoSuchBucket/i.test(m) ? "No existe un bucket con ese nombre." : /EPROTO|ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ETIMEDOUT|ssl|certificate/i.test(m) ? "No se pudo llegar a Cloudflare: revisá que el Account ID sea correcto." : `No se pudo conectar: ${m.slice(0, 120)}` };
+  }
   return { ok: true };
 }

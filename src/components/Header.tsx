@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { SITE_NAME } from "@/lib/site";
 import type { Social } from "@/lib/types";
 
 const LINKS = [
@@ -22,7 +21,7 @@ function UserIcon() {
   );
 }
 
-export default function Header({ email, socials = [] }: { email?: string; socials?: Social[] }) {
+export default function Header({ email, socials = [], logo }: { email?: string; socials?: Social[]; logo: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -53,7 +52,7 @@ export default function Header({ email, socials = [] }: { email?: string; social
     >
       <div className="mx-auto flex h-16 md:h-20 max-w-[1600px] items-center justify-between px-5 md:px-10">
         <Link href="/" className="font-display text-xl md:text-2xl font-bold tracking-[0.18em] uppercase">
-          {SITE_NAME}
+          {logo}
         </Link>
 
         <nav className="hidden md:flex gap-6" aria-label="Principal">

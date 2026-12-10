@@ -4,11 +4,11 @@ import { useRef, useState } from "react";
 import { MAX_MB, uploadFile } from "@/lib/upload";
 
 export const inputCls =
-  "w-full border border-neutral-300 bg-white px-3 py-2.5 text-base focus:border-black focus:outline-none";
+  "w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 text-base transition focus:border-neutral-400 focus:outline-none focus:ring-4 focus:ring-black/5";
 export const btnCls =
-  "inline-flex items-center justify-center bg-black px-4 py-2.5 text-sm text-white hover:bg-neutral-700 disabled:opacity-40";
+  "inline-flex items-center justify-center rounded-full bg-ink px-6 py-2.5 text-sm text-white transition duration-200 hover:bg-neutral-700 hover:shadow-lg hover:shadow-black/10 active:scale-[0.98] disabled:opacity-40";
 export const btnGhost =
-  "inline-flex items-center justify-center border border-neutral-300 px-3 py-2 text-sm hover:border-black disabled:opacity-40";
+  "inline-flex items-center justify-center rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm transition duration-200 hover:border-neutral-400 hover:bg-neutral-50 active:scale-[0.98] disabled:opacity-40";
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (

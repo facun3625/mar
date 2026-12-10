@@ -44,6 +44,16 @@ model Project {
 }
 
 /// Una sola fila (id = 1): textos del About, contacto y ajustes del sitio
+/// Cloudflare R2 (se configura desde el panel). El secreto se guarda cifrado.
+model Storage {
+  id          Int    @id @default(1)
+  accountId   String @default("")
+  accessKeyId String @default("")
+  secretEnc   String @default("")
+  bucket      String @default("")
+  publicUrl   String @default("")
+}
+
 model About {
   id              Int      @id @default(1)
   intro           String   @default("")
@@ -58,4 +68,9 @@ model About {
   socials         Json     @default("[]")
   /// Cards por fila en desktop (3 a 5)
   gridColumns     Int      @default(4)
+  /// Ajustes del sitio
+  siteTitle       String   @default("Mar Mendez — Photography & Branding Portfolio")
+  siteDescription String   @default("Portfolio de fotografía y branding.")
+  logoText        String   @default("Mar Mendez")
+  faviconUrl      String?
 }

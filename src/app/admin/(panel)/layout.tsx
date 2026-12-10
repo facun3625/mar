@@ -26,7 +26,7 @@ async function Guarded({ children }: { children: React.ReactNode }) {
   if (!session?.adminId) redirect("/admin/login");
 
   return (
-    <div className="min-h-svh bg-neutral-50 text-neutral-900 font-sans">
+    <div className="min-h-svh bg-[#f8f7f5] text-neutral-900 font-sans">
       <AdminNav email={session.email ?? ""} />
       <main className="px-5 py-8 md:ml-64 md:px-12 md:py-12">
         <div className="mx-auto max-w-5xl">{children}</div>

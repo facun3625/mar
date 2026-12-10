@@ -53,13 +53,13 @@ export default function CategoriesAdmin() {
 
   return (
     <div className="max-w-xl">
-      <h1 className="mb-6 text-2xl font-semibold">Categorías</h1>
+      <h1 className="mb-6 font-display text-4xl font-medium tracking-tight">Categorías</h1>
       <form onSubmit={add} className="mb-6 flex gap-2">
         <input className={inputCls} placeholder="Nueva categoría (ej. Branding)" value={name} onChange={(e) => setName(e.target.value)} />
         <button className={btnCls}>Agregar</button>
       </form>
       {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
-      <ul className="divide-y divide-neutral-200 border border-neutral-200 bg-white">
+      <ul className="divide-y divide-neutral-100 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_3px_rgba(17,17,17,0.04)]">
         {cats.map((c, i) => (
           <li key={c.id} className="flex flex-wrap items-center gap-2 p-3">
             <span className="flex-1 basis-32">{c.name}</span>

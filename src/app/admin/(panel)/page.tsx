@@ -47,7 +47,7 @@ export default function ProjectsAdmin() {
   return (
     <div>
       <div className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Proyectos</h1>
+        <h1 className="font-display text-4xl font-medium tracking-tight">Proyectos</h1>
         <Link href="/admin/projects/new" className={btnCls}>
           + Nuevo proyecto
         </Link>
@@ -58,10 +58,10 @@ export default function ProjectsAdmin() {
       ) : projects.length === 0 ? (
         <p className="text-neutral-500">Todavía no hay proyectos.</p>
       ) : (
-        <ul className="divide-y divide-neutral-200 border border-neutral-200 bg-white">
+        <ul className="divide-y divide-neutral-100 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_3px_rgba(17,17,17,0.04)]">
           {projects.map((p, i) => (
             <li key={p.id} className="flex flex-wrap items-center gap-3 p-3">
-              <div className="h-16 w-16 shrink-0 bg-neutral-100">
+              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-neutral-100">
                 {p.cover_url && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.cover_url} alt="" className="h-full w-full object-cover" />

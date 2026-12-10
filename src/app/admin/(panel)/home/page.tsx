@@ -49,11 +49,11 @@ export default function HomeAdmin() {
 
   return (
     <div className="max-w-4xl space-y-12">
-      <h1 className="text-2xl font-semibold">Home</h1>
+      <h1 className="font-display text-4xl font-medium tracking-tight">Home</h1>
 
       <section className="space-y-4">
         <div>
-          <h2 className="text-lg font-semibold">Slider inicial</h2>
+          <h2 className="font-display text-2xl font-medium">Slider inicial</h2>
           <p className="mt-1 text-sm text-neutral-600">
             Los proyectos marcados acá aparecen en la portada del sitio, en orden aleatorio en cada visita. Cada uno puede
             tener una imagen horizontal propia (mín. 2000 px de ancho); si no subís ninguna se usa su portada.
@@ -65,13 +65,13 @@ export default function HomeAdmin() {
         {msg && <p className="text-sm text-red-600">{msg}</p>}
 
         {inSlider.length === 0 ? (
-          <p className="border border-dashed border-neutral-300 p-6 text-sm text-neutral-500">
+          <p className="rounded-2xl border border-dashed border-neutral-300 p-6 text-sm text-neutral-500">
             Todavía no hay proyectos en el slider. Agregá algunos de la lista de abajo.
           </p>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2">
             {inSlider.map((p) => (
-              <li key={p.id} className="border border-neutral-200 bg-white">
+              <li key={p.id} className="overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_3px_rgba(17,17,17,0.04)]">
                 <div className="aspect-video bg-neutral-100">
                   {thumb(p) && (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -102,11 +102,11 @@ export default function HomeAdmin() {
         {others.length > 0 && (
           <div className="space-y-2 pt-2">
             <h3 className="text-sm font-medium">Agregar al slider</h3>
-            <ul className="divide-y divide-neutral-200 border border-neutral-200 bg-white">
+            <ul className="divide-y divide-neutral-100 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_3px_rgba(17,17,17,0.04)]">
               {others.map((p) => (
                 <li key={p.id} className="flex items-center gap-3 p-2.5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {p.cover_url ? <img src={p.cover_url} alt="" className="h-12 w-16 object-cover" /> : <span className="h-12 w-16 bg-neutral-100" />}
+                  {p.cover_url ? <img src={p.cover_url} alt="" className="h-12 w-16 rounded-lg object-cover" /> : <span className="h-12 w-16 rounded-lg bg-neutral-100" />}
                   <span className="flex-1 truncate text-sm">{p.title}</span>
                   <button type="button" className={btnGhost} disabled={inSlider.length >= MAX} onClick={() => change(p.id, true)}>
                     + Agregar
@@ -119,7 +119,7 @@ export default function HomeAdmin() {
       </section>
 
       <form onSubmit={saveGrid} className="max-w-xl space-y-4">
-        <h2 className="text-lg font-semibold">Grilla de trabajos</h2>
+        <h2 className="font-display text-2xl font-medium">Grilla de trabajos</h2>
         <Field label="Cards por fila (en pantallas grandes)" hint="En tablet se ven 3 y en celular 1 o 2, automáticamente.">
           <select className={inputCls} value={a.grid_columns ?? 4} onChange={(e) => setA((x) => ({ ...x, grid_columns: Number(e.target.value) }))}>
             {[3, 4, 5].map((n) => (

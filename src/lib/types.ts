@@ -23,6 +23,10 @@ export type Social = { label: string; url: string };
 export type About = {
   id: number;
   grid_columns: number; // 3 a 5, cards por fila en desktop
+  site_title: string; // título de la pestaña / buscadores
+  site_description: string;
+  logo_text: string; // texto del logo (header, footer, login)
+  favicon_url: string | null;
   intro: string;
   services: string[];
   clients: string[];
@@ -36,6 +40,10 @@ export type About = {
 export const EMPTY_ABOUT: About = {
   id: 1,
   grid_columns: 4,
+  site_title: "Mar Mendez — Photography & Branding Portfolio",
+  site_description: "Portfolio de fotografía y branding.",
+  logo_text: "Mar Mendez",
+  favicon_url: null,
   intro: "",
   services: [],
   clients: [],

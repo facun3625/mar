@@ -95,3 +95,9 @@ node scripts/create-admin.mjs <email> <nueva-contraseña>
 ## Pasar las imágenes a Cloudflare R2 (pendiente)
 Solo hay que cambiar `saveImage()` en `src/lib/storage.ts`: subir el buffer al bucket y devolver la URL pública.
 El resto del proyecto no depende de dónde estén los archivos.
+
+## Imágenes en Cloudflare R2 (opcional)
+
+1. En Cloudflare → R2: crear bucket, activar acceso público (dominio propio o `r2.dev`) y crear un token de API con permiso *Object Read & Write* sobre ese bucket.
+2. Agregar al `.env` del servidor: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` (ver `.env.example`).
+3. Reiniciar la app (`pm2 restart`). Las imágenes nuevas van a R2; las que ya estaban en disco siguen funcionando.

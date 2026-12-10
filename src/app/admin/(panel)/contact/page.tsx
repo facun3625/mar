@@ -31,7 +31,7 @@ export default function ContactAdmin() {
 
   return (
     <form onSubmit={save} className="max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold">Contacto y redes</h1>
+      <h1 className="font-display text-4xl font-medium tracking-tight">Contacto y redes</h1>
 
       <p className="text-sm text-neutral-600">Se muestra en la sección Contacto al fondo del sitio y en el botón de WhatsApp.</p>
       <div className="grid gap-4 sm:grid-cols-2">

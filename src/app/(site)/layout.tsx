@@ -10,11 +10,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <>
       <Suspense fallback={<div className="h-16 md:h-20" />}>
-        <Header email={about.email} socials={about.socials} />
+        <Header email={about.email} socials={about.socials} logo={about.logo_text} />
       </Suspense>
       <main className="flex-1">{children}</main>
       <ContactSection about={about} />
-      <Footer />
+      <Footer logo={about.logo_text} />
       <WhatsAppFloat about={about} />
     </>
   );

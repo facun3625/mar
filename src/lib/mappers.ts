@@ -32,5 +32,9 @@ export const toAbout = (a: DbAbout | null): About =>
         whatsapp_message: a.whatsappMessage,
         socials: (a.socials as unknown as Social[]) ?? [],
         grid_columns: a.gridColumns,
+        site_title: a.siteTitle,
+        site_description: a.siteDescription,
+        logo_text: a.logoText,
+        favicon_url: a.faviconUrl,
       }
     : EMPTY_ABOUT;

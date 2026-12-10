@@ -81,7 +81,7 @@ export default function ProjectForm({ id }: { id: string | null }) {
 
   return (
     <form onSubmit={save} className="max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold">{id ? "Editar proyecto" : "Nuevo proyecto"}</h1>
+      <h1 className="font-display text-4xl font-medium tracking-tight">{id ? "Editar proyecto" : "Nuevo proyecto"}</h1>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Título">
@@ -111,7 +111,7 @@ export default function ProjectForm({ id }: { id: string | null }) {
         <h2 className="text-sm font-medium">Portada (imagen o GIF animado)</h2>
         {form.cover_url && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={form.cover_url} alt="" className="max-h-64 w-auto border border-neutral-200" />
+          <img src={form.cover_url} alt="" className="max-h-64 w-auto rounded-xl border border-neutral-200" />
         )}
         <div className="flex flex-wrap items-start gap-3">
           <UploadButton label={form.cover_url ? "Cambiar portada" : "Subir portada"} onUploaded={([u]) => set("cover_url", u)} />
@@ -121,7 +121,7 @@ export default function ProjectForm({ id }: { id: string | null }) {
         </div>
       </section>
 
-      <section className="space-y-3 border border-neutral-200 bg-white p-4">
+      <section className="space-y-3 rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_3px_rgba(17,17,17,0.04)] p-5">
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={form.featured} onChange={(e) => set("featured", e.target.checked)} />
           <span className="text-sm font-medium">★ Destacado: mostrar en el slider de la Home</span>
@@ -133,7 +133,7 @@ export default function ProjectForm({ id }: { id: string | null }) {
             </p>
             {form.hero_url && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={form.hero_url} alt="" className="max-h-40 w-auto border border-neutral-200" />
+              <img src={form.hero_url} alt="" className="max-h-40 w-auto rounded-xl border border-neutral-200" />
             )}
             <div className="flex flex-wrap items-start gap-3">
               <UploadButton label={form.hero_url ? "Cambiar imagen" : "Subir imagen horizontal"} onUploaded={([u]) => set("hero_url", u)} />
@@ -149,8 +149,8 @@ export default function ProjectForm({ id }: { id: string | null }) {
         <h2 className="text-sm font-medium">Contenido (fotos y videos, en orden)</h2>
         <ul className="space-y-2">
           {form.blocks.map((b: Block, i) => (
-            <li key={b.id} className="flex flex-wrap items-center gap-3 border border-neutral-200 bg-white p-2">
-              <div className="flex h-16 w-24 shrink-0 items-center justify-center bg-neutral-100 text-xs text-neutral-500">
+            <li key={b.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-neutral-200/80 bg-white shadow-[0_1px_3px_rgba(17,17,17,0.04)] p-2.5">
+              <div className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-neutral-100 text-xs text-neutral-500">
                 {b.type === "image" ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={b.url} alt="" className="h-full w-full object-cover" />

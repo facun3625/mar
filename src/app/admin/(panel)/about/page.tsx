@@ -33,7 +33,7 @@ export default function AboutAdmin() {
 
   return (
     <form onSubmit={save} className="max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold">About</h1>
+      <h1 className="font-display text-4xl font-medium tracking-tight">About</h1>
 
             <Field label="Texto" hint="Dejá una línea en blanco entre párrafos. El primer párrafo también se muestra en el Home.">
         <RichTextEditor value={a.intro} onChange={(html) => set("intro", html)} />
@@ -51,7 +51,7 @@ export default function AboutAdmin() {
           {a.images.map((src, i) => (
             <li key={src} className="w-28 space-y-1">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt="" className="h-28 w-28 object-cover" />
+              <img src={src} alt="" className="h-28 w-28 rounded-xl object-cover" />
               <div className="flex gap-1">
                 <button type="button" className={btnGhost} disabled={i === 0} onClick={() => { const x = [...a.images]; [x[i - 1], x[i]] = [x[i], x[i - 1]]; set("images", x); }}>←</button>
                 <button type="button" className={btnGhost} disabled={i === a.images.length - 1} onClick={() => { const x = [...a.images]; [x[i + 1], x[i]] = [x[i], x[i + 1]]; set("images", x); }}>→</button>
