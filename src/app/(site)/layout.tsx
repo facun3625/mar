@@ -17,14 +17,14 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     .join("");
   return (
     <div className="site-root flex flex-1 flex-col">
-      {about.fonts_href && css && (
+      {about.fonts_href && (
         <>
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
           <link rel="stylesheet" href={about.fonts_href} precedence="default" />
         </>
       )}
-      <style dangerouslySetInnerHTML={{ __html: `html:root{${about.fonts_href ? css : ""}--site-bg:${about.bg_color};--site-fg:${about.text_color};--menu-size:${about.menu_size}px;--title-scale:${about.title_scale / 100};${about.text_scale !== 100 ? `font-size:${about.text_scale}%;` : ""}}` }} />
+      <style dangerouslySetInnerHTML={{ __html: `html:root{${css}--site-bg:${about.bg_color};--site-fg:${about.text_color};--menu-size:${about.menu_size}px;--title-scale:${about.title_scale / 100};${about.text_scale !== 100 ? `font-size:${about.text_scale}%;` : ""}}` }} />
       <Suspense fallback={<div className="h-16 md:h-20" />}>
         <Header email={about.email} socials={about.socials} logo={about.logo_text} />
       </Suspense>

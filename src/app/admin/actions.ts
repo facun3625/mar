@@ -13,6 +13,7 @@ import { encryptSecret } from "@/lib/crypto";
 import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { cleanRich } from "@/lib/richtext";
 import { toEmbedUrl, slugify } from "@/lib/video";
+import { SYSTEM_FONTS, isSystemFont, type FontOption } from "@/lib/fonts";
 import type { About, Block, Category, Project, Social } from "@/lib/types";
 
 // Cada acción verifica la sesión: no se puede llamar sin estar logueada.
@@ -221,6 +222,27 @@ export async function getAboutAdmin(): Promise<About> {
   return toAbout(await prisma.about.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } }));
 }
 
+let fontListCache: { at: number; list: FontOption[] } | null = null;
+
+// Catálogo completo de Google Fonts (ordenado por popularidad) + tipografías del sistema
+export async function getFontList(): Promise<FontOption[]> {
+  await requireAdmin();
+  const system: FontOption[] = SYSTEM_FONTS.map((name) => ({ name, cat: "Sistema" }));
+  if (fontListCache && Date.now() - fontListCache.at < 24 * 3600_000) return [...system, ...fontListCache.list];
+  try {
+    const r = await fetch("https://fonts.google.com/metadata/fonts", { signal: AbortSignal.timeout(8000) });
+    const t = await r.text();
+    const d = JSON.parse(t.slice(t.indexOf("{"))) as { familyMetadataList: { family: string; category: string; popularity: number }[] };
+    const list = d.familyMetadataList
+      .sort((a, b) => a.popularity - b.popularity)
+      .map((f) => ({ name: f.family, cat: f.category }));
+    fontListCache = { at: Date.now(), list };
+    return [...system, ...list];
+  } catch {
+    return system;
+  }
+}
+
 const FONT_NAME = /^[A-Za-z0-9][A-Za-z0-9 ]{1,40}$/;
 const FONT_VARIANTS = [":ital,wght@0,400;0,700;1,400;1,700", ":wght@400;700", ""];
 
@@ -244,6 +266,7 @@ export async function saveSite(a: Pick<About, "site_title" | "site_description" 
   const names = { display: (a.font_display ?? "").trim(), body: (a.font_body ?? "").trim(), logo: (a.font_logo ?? "").trim() };
   const specs: string[] = [];
   for (const n of new Set(Object.values(names).filter(Boolean))) {
+    if (isSystemFont(n)) continue; // del sistema: no se pide a Google
     if (!FONT_NAME.test(n)) return { ok: false, error: `«${n}» no es un nombre de tipografía válido.` };
     const spec = await fontSpec(n);
     if (!spec) return { ok: false, error: `No encontré «${n}» en Google Fonts. Revisá que esté escrito igual que en fonts.google.com.` };
