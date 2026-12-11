@@ -35,6 +35,7 @@ export default function ContactAdmin() {
 
       <p className="text-sm text-neutral-600">Se muestra en la sección Contacto al fondo del sitio y en el botón de WhatsApp.</p>
       <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Teléfono (se muestra en el About)"><input className={inputCls} value={a.phone} onChange={(e) => set("phone", e.target.value)} placeholder="07591 464679" /></Field>
         <Field label="Email"><input type="email" className={inputCls} value={a.email} onChange={(e) => set("email", e.target.value)} /></Field>
         <Field label="WhatsApp (número)" hint="Con código de país, sin + ni espacios. Ej: 447700900123. Vacío = no se muestra el botón.">
           <input inputMode="tel" className={inputCls} value={a.whatsapp} onChange={(e) => set("whatsapp", e.target.value.replace(/[^\d+ ]/g, ""))} />

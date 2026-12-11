@@ -23,6 +23,8 @@ export type Project = {
 
 export type Social = { label: string; url: string };
 
+export type SkillGroup = { title: string; text: string };
+
 export type About = {
   id: number;
   grid_columns: number; // 3 a 5, cards por fila en desktop
@@ -32,7 +34,16 @@ export type About = {
   favicon_url: string | null;
   intro: string;
   services: string[];
-  clients: string[];
+  clients: string[]; // proyectos destacados
+  title_top: string;
+  title_main: string;
+  roles: string[];
+  skills: string[];
+  skill_groups: SkillGroup[];
+  skills_label: string;
+  projects_label: string;
+  side_label: string;
+  phone: string;
   email: string;
   whatsapp: string; // número internacional, solo dígitos (ej. 447700900123)
   whatsapp_message: string;
@@ -50,6 +61,15 @@ export const EMPTY_ABOUT: About = {
   intro: "",
   services: [],
   clients: [],
+  title_top: "",
+  title_main: "",
+  roles: [],
+  skills: [],
+  skill_groups: [],
+  skills_label: "Skills",
+  projects_label: "Selected projects",
+  side_label: "",
+  phone: "",
   email: "",
   whatsapp: "",
   whatsapp_message: "Hi! I found your website and I would like to know more.",

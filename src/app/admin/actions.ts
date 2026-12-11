@@ -246,6 +246,17 @@ export async function saveAbout(a: About): Promise<Result> {
     intro: cleanRich(a.intro ?? ""),
     services: list(a.services),
     clients: list(a.clients),
+    titleTop: (a.title_top ?? "").trim(),
+    titleMain: (a.title_main ?? "").trim(),
+    roles: list(a.roles),
+    skills: list(a.skills),
+    skillGroups: (a.skill_groups ?? [])
+      .map((g) => ({ title: g.title.trim(), text: g.text.trim() }))
+      .filter((g) => g.title || g.text) as unknown as object,
+    skillsLabel: (a.skills_label ?? "").trim(),
+    projectsLabel: (a.projects_label ?? "").trim(),
+    sideLabel: (a.side_label ?? "").trim(),
+    phone: (a.phone ?? "").trim().slice(0, 40),
     images: (a.images ?? []).filter((u) => own(u)),
     email: a.email?.trim() ?? "",
     whatsapp: (a.whatsapp ?? "").replace(/\D/g, ""),

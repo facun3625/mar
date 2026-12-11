@@ -1,5 +1,5 @@
 import type { Category as DbCategory, Project as DbProject, About as DbAbout } from "@/generated/prisma/client";
-import { EMPTY_ABOUT, type About, type Block, type Category, type Project, type Social } from "./types";
+import { EMPTY_ABOUT, type About, type Block, type Category, type Project, type Social, type SkillGroup } from "./types";
 
 export const toCategory = (c: DbCategory): Category => ({ id: c.id, name: c.name, slug: c.slug, position: c.position });
 
@@ -29,6 +29,15 @@ export const toAbout = (a: DbAbout | null): About =>
         intro: a.intro,
         services: a.services,
         clients: a.clients,
+        title_top: a.titleTop,
+        title_main: a.titleMain,
+        roles: a.roles,
+        skills: a.skills,
+        skill_groups: (a.skillGroups as unknown as SkillGroup[]) ?? [],
+        skills_label: a.skillsLabel,
+        projects_label: a.projectsLabel,
+        side_label: a.sideLabel,
+        phone: a.phone,
         images: a.images,
         email: a.email,
         whatsapp: a.whatsapp,

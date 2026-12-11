@@ -64,6 +64,17 @@ model About {
   intro           String   @default("")
   services        String[]
   clients         String[]
+  /// Página About: título grande, roles, skills, grupos, rótulos y teléfono
+  titleTop        String   @default("")
+  titleMain       String   @default("")
+  roles           String[]
+  skills          String[]
+  /// [{ title, text }]
+  skillGroups     Json     @default("[]")
+  skillsLabel     String   @default("Skills")
+  projectsLabel   String   @default("Selected projects")
+  sideLabel       String   @default("")
+  phone           String   @default("")
   images          String[]
   email           String   @default("")
   /// Número internacional, solo dígitos
