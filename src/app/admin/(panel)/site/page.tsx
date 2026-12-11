@@ -6,7 +6,7 @@ import FontPicker from "@/components/admin/FontPicker";
 import { btnCls, btnGhost, Field, inputCls, UploadButton } from "@/components/admin/ui";
 import { EMPTY_ABOUT, type About } from "@/lib/types";
 
-type S = Pick<About, "site_title" | "site_description" | "logo_text" | "favicon_url" | "font_display" | "font_body" | "font_logo" | "menu_size" | "title_scale" | "text_scale" | "bg_color" | "text_color">;
+type S = Pick<About, "site_title" | "site_description" | "logo_text" | "favicon_url" | "font_display" | "font_body" | "font_logo" | "menu_size" | "title_scale" | "project_nav_size" | "grid_title_size" | "project_title_size" | "home_title_size" | "text_scale" | "bg_color" | "text_color">;
 
 export default function SiteAdmin() {
   const [s, setS] = useState<S>(EMPTY_ABOUT);
@@ -16,7 +16,7 @@ export default function SiteAdmin() {
 
   useEffect(() => {
     getAboutAdmin().then((a) => {
-      setS({ site_title: a.site_title, site_description: a.site_description, logo_text: a.logo_text, favicon_url: a.favicon_url, font_display: a.font_display, font_body: a.font_body, font_logo: a.font_logo, menu_size: a.menu_size, title_scale: a.title_scale, text_scale: a.text_scale, bg_color: a.bg_color, text_color: a.text_color });
+      setS({ site_title: a.site_title, site_description: a.site_description, logo_text: a.logo_text, favicon_url: a.favicon_url, font_display: a.font_display, font_body: a.font_body, font_logo: a.font_logo, menu_size: a.menu_size, title_scale: a.title_scale, project_nav_size: a.project_nav_size, grid_title_size: a.grid_title_size, project_title_size: a.project_title_size, home_title_size: a.home_title_size, text_scale: a.text_scale, bg_color: a.bg_color, text_color: a.text_color });
       setLoading(false);
     });
   }, []);
@@ -103,13 +103,25 @@ export default function SiteAdmin() {
       <section className="space-y-5">
         <h2 className="border-b border-neutral-200/70 pb-2 text-[0.95rem] font-medium">Tamaños</h2>
         <Field label={`Menú: ${s.menu_size} px`} hint="Home, portfolio, about, contact (en computadora). Por defecto 18.">
-          <input type="range" min={12} max={32} step={1} value={s.menu_size} onChange={(e) => set("menu_size", Number(e.target.value))} className="w-full accent-black" />
+          <input type="range" min={6} max={60} step={1} value={s.menu_size} onChange={(e) => set("menu_size", Number(e.target.value))} className="w-full accent-black" />
+        </Field>
+        <Field label={`Título dentro de cada proyecto (ej. «Chiko»): ${s.project_title_size} px`} hint="El título grande al entrar a un proyecto. Por defecto 40. La tipografía se cambia arriba, en «Títulos».">
+          <input type="range" min={12} max={160} step={1} value={s.project_title_size} onChange={(e) => set("project_title_size", Number(e.target.value))} className="w-full accent-black" />
+        </Field>
+        <Field label={`«Selected work» del Home: ${s.home_title_size} px`} hint="El título sobre la grilla de proyectos. Por defecto 32. La tipografía se cambia arriba, en «Títulos».">
+          <input type="range" min={12} max={160} step={1} value={s.home_title_size} onChange={(e) => set("home_title_size", Number(e.target.value))} className="w-full accent-black" />
+        </Field>
+        <Field label={`Título de cada proyecto en la grilla: ${s.grid_title_size} px`} hint="El nombre debajo de cada imagen en Home y Portfolio. Por defecto 13.">
+          <input type="range" min={6} max={60} step={1} value={s.grid_title_size} onChange={(e) => set("grid_title_size", Number(e.target.value))} className="w-full accent-black" />
+        </Field>
+        <Field label={`Anterior / siguiente en proyectos: ${s.project_nav_size} px`} hint="Los links al pie de cada proyecto. Por defecto 13.">
+          <input type="range" min={6} max={60} step={1} value={s.project_nav_size} onChange={(e) => set("project_nav_size", Number(e.target.value))} className="w-full accent-black" />
         </Field>
         <Field label={`Títulos: ${s.title_scale}%`} hint="Títulos grandes de cada página. 100% es el tamaño original.">
-          <input type="range" min={70} max={150} step={5} value={s.title_scale} onChange={(e) => set("title_scale", Number(e.target.value))} className="w-full accent-black" />
+          <input type="range" min={20} max={250} step={5} value={s.title_scale} onChange={(e) => set("title_scale", Number(e.target.value))} className="w-full accent-black" />
         </Field>
         <Field label={`Texto en general: ${s.text_scale}%`} hint="Agranda o achica los textos de todo el sitio (y los espacios, proporcionalmente). 100% es el original.">
-          <input type="range" min={80} max={130} step={5} value={s.text_scale} onChange={(e) => set("text_scale", Number(e.target.value))} className="w-full accent-black" />
+          <input type="range" min={40} max={200} step={5} value={s.text_scale} onChange={(e) => set("text_scale", Number(e.target.value))} className="w-full accent-black" />
         </Field>
         <div className="rounded-2xl border border-neutral-200/80 bg-white px-5 py-4 shadow-[0_1px_3px_rgba(17,17,17,0.04)]">
           <p className="eyebrow mb-3 opacity-50">Vista previa</p>

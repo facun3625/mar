@@ -23,7 +23,7 @@ export default async function Home() {
 
       {/* Trabajos: todos, con filtro por categoría y Load more */}
       <section id="work" className="mx-auto max-w-[1600px] scroll-mt-16 px-5 md:px-10 pt-20 md:pt-28">
-        <h2 className="font-display text-3xl md:text-5xl italic text-center mb-12 md:mb-16">Selected work</h2>
+        <h2 className="font-display text-[length:min(var(--ht-size,32px),12vw)] italic text-center mb-12 md:mb-16 leading-tight">Selected work</h2>
         <ProjectGrid projects={projects} categories={categories} columns={about.grid_columns} />
       </section>
     </>

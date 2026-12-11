@@ -98,6 +98,13 @@ model About {
   menuSize        Int      @default(18)
   /// Escalas en % (100 = normal): títulos y texto general
   titleScale      Int      @default(100)
+  /// Tamaño (px) de los links anterior / siguiente al pie de cada proyecto
+  projectNavSize  Int      @default(13)
+  /// Tamaño (px) del título de cada proyecto en la grilla
+  gridTitleSize   Int      @default(13)
+  /// Tamaño (px) del título dentro de cada proyecto y del «Selected work» del Home
+  projectTitleSize Int     @default(40)
+  homeTitleSize   Int      @default(32)
   textScale       Int      @default(100)
   /// Colores del sitio público (hex)
   bgColor         String   @default("#000000")

@@ -38,6 +38,10 @@ export type About = {
   fonts_href: string; // URL de Google Fonts ya validada
   menu_size: number; // px del menú en desktop
   title_scale: number; // % (100 = normal)
+  project_nav_size: number; // px del anterior/siguiente en proyectos
+  grid_title_size: number; // px del título en la grilla
+  project_title_size: number; // px del título dentro de un proyecto
+  home_title_size: number; // px del «Selected work» del Home
   text_scale: number; // % (100 = normal)
   bg_color: string; // hex, fondo del sitio
   text_color: string; // hex, color de texto del sitio
@@ -73,6 +77,10 @@ export const EMPTY_ABOUT: About = {
   fonts_href: "",
   menu_size: 18,
   title_scale: 100,
+  project_nav_size: 13,
+  grid_title_size: 13,
+  project_title_size: 40,
+  home_title_size: 32,
   text_scale: 100,
   bg_color: "#000000",
   text_color: "#ffffff",

@@ -5,11 +5,13 @@ import type { Category, Project } from "@/lib/types";
 import ProjectCard from "./ProjectCard";
 
 // Clases estáticas (Tailwind no detecta clases armadas dinámicamente)
+// Ancho de cada card (la fila se centra con flex, así la última fila incompleta queda centrada)
 const COLS: Record<number, string> = {
-  3: "lg:grid-cols-3",
-  4: "lg:grid-cols-4",
-  5: "lg:grid-cols-5",
+  3: "lg:w-[calc((100%-2*var(--gap))/3)]",
+  4: "lg:w-[calc((100%-3*var(--gap))/4)]",
+  5: "lg:w-[calc((100%-4*var(--gap))/5)]",
 };
+const CARD_W = "w-full sm:w-[calc((100%-var(--gap))/2)] md:w-[calc((100%-2*var(--gap))/3)]";
 
 const ROWS = 2; // filas que se ven al inicio y que se suman con "Load more"
 
@@ -77,9 +79,9 @@ export default function ProjectGrid({
       {list.length === 0 ? (
         <p className="py-20 text-center opacity-60">Todavía no hay proyectos.</p>
       ) : (
-        <div className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 ${COLS[cols]} gap-x-3 md:gap-x-5 gap-y-8 md:gap-y-12`}>
+        <div className="flex flex-wrap justify-center [--gap:0.75rem] md:[--gap:1.25rem] gap-x-[var(--gap)] gap-y-8 md:gap-y-12">
           {list.slice(0, shown).map((p) => (
-            <ProjectCard key={p.id} project={p} category={p.category_id ? byId.get(p.category_id) : undefined} />
+            <ProjectCard key={p.id} className={`${CARD_W} ${COLS[cols]}`} project={p} category={p.category_id ? byId.get(p.category_id) : undefined} />
           ))}
         </div>
       )}

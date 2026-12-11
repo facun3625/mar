@@ -260,7 +260,7 @@ async function fontSpec(name: string): Promise<string | null> {
   return null;
 }
 
-export async function saveSite(a: Pick<About, "site_title" | "site_description" | "logo_text" | "favicon_url" | "font_display" | "font_body" | "font_logo" | "menu_size" | "title_scale" | "text_scale" | "bg_color" | "text_color">): Promise<Result> {
+export async function saveSite(a: Pick<About, "site_title" | "site_description" | "logo_text" | "favicon_url" | "font_display" | "font_body" | "font_logo" | "menu_size" | "title_scale" | "project_nav_size" | "grid_title_size" | "project_title_size" | "home_title_size" | "text_scale" | "bg_color" | "text_color">): Promise<Result> {
   await requireAdmin();
   const own = await ownMedia();
   const names = { display: (a.font_display ?? "").trim(), body: (a.font_body ?? "").trim(), logo: (a.font_logo ?? "").trim() };
@@ -275,9 +275,13 @@ export async function saveSite(a: Pick<About, "site_title" | "site_description" 
   const data = {
     bgColor: /^#[0-9a-fA-F]{6}$/.test(a.bg_color ?? "") ? a.bg_color.toLowerCase() : "#000000",
     textColor: /^#[0-9a-fA-F]{6}$/.test(a.text_color ?? "") ? a.text_color.toLowerCase() : "#ffffff",
-    titleScale: Math.min(150, Math.max(70, Math.round(Number(a.title_scale)) || 100)),
-    textScale: Math.min(130, Math.max(80, Math.round(Number(a.text_scale)) || 100)),
-    menuSize: Math.min(32, Math.max(12, Math.round(Number(a.menu_size)) || 18)),
+    projectTitleSize: Math.min(160, Math.max(12, Math.round(Number(a.project_title_size)) || 40)),
+    homeTitleSize: Math.min(160, Math.max(12, Math.round(Number(a.home_title_size)) || 32)),
+    gridTitleSize: Math.min(60, Math.max(6, Math.round(Number(a.grid_title_size)) || 13)),
+    projectNavSize: Math.min(60, Math.max(6, Math.round(Number(a.project_nav_size)) || 13)),
+    titleScale: Math.min(250, Math.max(20, Math.round(Number(a.title_scale)) || 100)),
+    textScale: Math.min(200, Math.max(40, Math.round(Number(a.text_scale)) || 100)),
+    menuSize: Math.min(60, Math.max(6, Math.round(Number(a.menu_size)) || 18)),
     fontDisplay: names.display,
     fontBody: names.body,
     fontLogo: names.logo,

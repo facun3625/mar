@@ -32,6 +32,7 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
   const category = categories.find((c) => c.id === project.category_id);
   const i = projects.findIndex((p) => p.id === project.id);
   const next = projects.length > 1 ? projects[(i + 1) % projects.length] : null;
+  const prev = projects.length > 1 ? projects[(i - 1 + projects.length) % projects.length] : null;
 
   return (
     <article>
@@ -46,11 +47,11 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
 
       <header className="mx-auto max-w-3xl px-6 pt-14 md:pt-20 pb-12 md:pb-16 text-center">
         {category && <p className="eyebrow opacity-60 mb-4">{category.name}</p>}
-        <h1 className="font-display text-5xl md:text-7xl italic font-light leading-none">{project.title}</h1>
+        <h1 className="font-display text-[length:min(var(--pt-size,40px),12vw)] italic font-light leading-none">{project.title}</h1>
         {project.disciplines && <p className="eyebrow mt-6 opacity-70 leading-relaxed">{project.disciplines}</p>}
         {project.description && (
           <div
-            className="mt-10 text-base md:text-lg leading-[1.9] text-left md:text-center [&_p]:mb-5 [&_p:last-child]:mb-0"
+            className="mt-10 text-base md:text-lg leading-[1.9] text-left [&_p]:mb-5 [&_p:last-child]:mb-0"
             dangerouslySetInnerHTML={{ __html: cleanRich(project.description) }}
           />
         )}
@@ -69,13 +70,15 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
         )}
       </div>
 
-      {next && (
-        <div className="mx-auto max-w-3xl px-6 pt-20 md:pt-28 text-center">
-          <p className="eyebrow opacity-60 mb-3">Next project</p>
-          <Link href={`/${next.slug}`} className="font-display text-4xl md:text-6xl italic hover:opacity-60 transition-opacity">
-            {next.title} ↳
+      {prev && next && (
+        <nav aria-label="Proyectos" className="flex items-start justify-between gap-6 px-5 md:px-10 pt-5 pb-24 md:pb-32 text-[length:var(--pn-size,13px)]">
+          <Link href={`/${prev.slug}`} className="transition-opacity hover:opacity-60">
+            {prev.title} ↵
           </Link>
-        </div>
+          <Link href={`/${next.slug}`} className="text-right transition-opacity hover:opacity-60">
+            ↳ {next.title}
+          </Link>
+        </nav>
       )}
     </article>
   );
