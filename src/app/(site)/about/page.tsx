@@ -58,7 +58,7 @@ export default async function AboutPage() {
             {about.side_label && (
               <span className="eyebrow hidden lg:block opacity-60 [writing-mode:vertical-rl] rotate-180 shrink-0">{about.side_label}</span>
             )}
-            <div className="border-t lg:border-t-0 lg:border-l border-ink/70 pt-6 lg:pt-0 lg:pl-6 flex flex-col gap-8 w-full">
+            <div className="border-t lg:border-t-0 lg:border-l border-current/70 pt-6 lg:pt-0 lg:pl-6 flex flex-col gap-8 w-full">
               {about.skills.length > 0 && (
                 <section>
                   {about.skills_label && <h2 className="eyebrow mb-4 opacity-60">{about.skills_label}</h2>}

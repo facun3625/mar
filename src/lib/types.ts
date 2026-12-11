@@ -36,6 +36,11 @@ export type About = {
   font_body: string; // textos
   font_logo: string; // logo (vacío = igual que títulos)
   fonts_href: string; // URL de Google Fonts ya validada
+  menu_size: number; // px del menú en desktop
+  title_scale: number; // % (100 = normal)
+  text_scale: number; // % (100 = normal)
+  bg_color: string; // hex, fondo del sitio
+  text_color: string; // hex, color de texto del sitio
   intro: string;
   services: string[];
   clients: string[]; // proyectos destacados
@@ -66,6 +71,11 @@ export const EMPTY_ABOUT: About = {
   font_body: "",
   font_logo: "",
   fonts_href: "",
+  menu_size: 18,
+  title_scale: 100,
+  text_scale: 100,
+  bg_color: "#000000",
+  text_color: "#ffffff",
   intro: "",
   services: [],
   clients: [],

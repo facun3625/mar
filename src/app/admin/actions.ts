@@ -238,7 +238,7 @@ async function fontSpec(name: string): Promise<string | null> {
   return null;
 }
 
-export async function saveSite(a: Pick<About, "site_title" | "site_description" | "logo_text" | "favicon_url" | "font_display" | "font_body" | "font_logo">): Promise<Result> {
+export async function saveSite(a: Pick<About, "site_title" | "site_description" | "logo_text" | "favicon_url" | "font_display" | "font_body" | "font_logo" | "menu_size" | "title_scale" | "text_scale" | "bg_color" | "text_color">): Promise<Result> {
   await requireAdmin();
   const own = await ownMedia();
   const names = { display: (a.font_display ?? "").trim(), body: (a.font_body ?? "").trim(), logo: (a.font_logo ?? "").trim() };
@@ -250,6 +250,11 @@ export async function saveSite(a: Pick<About, "site_title" | "site_description" 
     specs.push(spec);
   }
   const data = {
+    bgColor: /^#[0-9a-fA-F]{6}$/.test(a.bg_color ?? "") ? a.bg_color.toLowerCase() : "#000000",
+    textColor: /^#[0-9a-fA-F]{6}$/.test(a.text_color ?? "") ? a.text_color.toLowerCase() : "#ffffff",
+    titleScale: Math.min(150, Math.max(70, Math.round(Number(a.title_scale)) || 100)),
+    textScale: Math.min(130, Math.max(80, Math.round(Number(a.text_scale)) || 100)),
+    menuSize: Math.min(32, Math.max(12, Math.round(Number(a.menu_size)) || 18)),
     fontDisplay: names.display,
     fontBody: names.body,
     fontLogo: names.logo,

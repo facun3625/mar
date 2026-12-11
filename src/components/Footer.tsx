@@ -9,7 +9,7 @@ async function Year() {
 
 export default function Footer({ logo }: { logo: string }) {
   return (
-    <footer className="bg-sand-soft border-t border-black/10">
+    <footer className="bg-[color-mix(in_srgb,var(--site-fg,#fff)_6%,var(--site-bg,#000))] border-t border-current/10">
       <div className="mx-auto max-w-[1600px] px-5 md:px-10 py-8 flex flex-col items-center gap-3 text-center">
         <Link href="/" className="font-logo text-xl font-bold tracking-[0.18em] uppercase">
           {logo}

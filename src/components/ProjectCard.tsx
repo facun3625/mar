@@ -5,7 +5,7 @@ import type { Category, Project } from "@/lib/types";
 export default function ProjectCard({ project, category }: { project: Project; category?: Category }) {
   return (
     <Link href={`/${project.slug}`} className="group block">
-      <div className="relative aspect-[4/5] overflow-hidden bg-sand-soft">
+      <div className="relative aspect-[4/5] overflow-hidden bg-[color-mix(in_srgb,var(--site-fg,#fff)_10%,var(--site-bg,#000))]">
         {project.cover_url && (
           // eslint-disable-next-line @next/next/no-img-element
           <img

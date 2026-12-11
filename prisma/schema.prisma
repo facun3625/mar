@@ -94,4 +94,12 @@ model About {
   fontBody        String   @default("")
   fontLogo        String   @default("")
   fontsHref       String   @default("")
+  /// Tamaño del menú en px (desktop)
+  menuSize        Int      @default(18)
+  /// Escalas en % (100 = normal): títulos y texto general
+  titleScale      Int      @default(100)
+  textScale       Int      @default(100)
+  /// Colores del sitio público (hex)
+  bgColor         String   @default("#000000")
+  textColor       String   @default("#ffffff")
 }

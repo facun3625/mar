@@ -47,7 +47,7 @@ export default function Header({ email, socials = [], logo }: { email?: string; 
     <>
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        light ? "bg-transparent text-white [text-shadow:0_1px_14px_rgba(0,0,0,0.45)] [&_svg]:drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]" : "bg-white/95 text-ink backdrop-blur"
+        light ? "bg-transparent text-white [text-shadow:0_1px_14px_rgba(0,0,0,0.45)] [&_svg]:drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]" : "bg-[color-mix(in_srgb,var(--site-bg,#000)_90%,transparent)] text-[color:var(--site-fg,#fff)] backdrop-blur"
       }`}
     >
       <div className="mx-auto flex h-16 md:h-20 max-w-[1600px] items-center justify-between px-5 md:px-10">
@@ -60,7 +60,7 @@ export default function Header({ email, socials = [], logo }: { email?: string; 
             <Link
               key={l.href}
               href={l.href}
-              className={`font-display text-lg font-semibold lowercase tracking-[0.04em] transition-opacity ${
+              className={`font-display text-[length:var(--menu-size,18px)] font-semibold lowercase tracking-[0.04em] transition-opacity ${
                 active(l.href) ? "opacity-100" : `${light ? "opacity-85" : "opacity-60"} hover:opacity-100`
               }`}
             >
@@ -97,12 +97,12 @@ export default function Header({ email, socials = [], logo }: { email?: string; 
     {open && (
       <nav
         aria-label="Menú móvil"
-        className="fade-up md:hidden fixed inset-0 z-[45] flex flex-col overflow-y-auto bg-ink px-7 pb-8 pt-24 text-white"
+        className="fade-up md:hidden fixed inset-0 z-[45] flex flex-col overflow-y-auto bg-[var(--site-bg,#000)] px-7 pb-8 pt-24 text-[color:var(--site-fg,#fff)]"
         style={{ animationDuration: "0.35s" }}
       >
         <ul className="my-auto">
           {LINKS.map((l, i) => (
-            <li key={l.href} className="fade-up border-b border-white/15 last:border-b-0" style={{ animationDelay: `${0.08 + i * 0.09}s` }}>
+            <li key={l.href} className="fade-up border-b border-current/15 last:border-b-0" style={{ animationDelay: `${0.08 + i * 0.09}s` }}>
               <Link
                 href={l.href}
                 onClick={() => setOpen(false)}

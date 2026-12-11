@@ -6,7 +6,7 @@ export default function ContactSection({ about }: { about: About }) {
   const socials = (about.socials ?? []).filter((s) => s.label && s.url);
 
   return (
-    <section id="contact" className="scroll-mt-16 bg-sand-soft mt-24 md:mt-32">
+    <section id="contact" className="scroll-mt-16 bg-[color-mix(in_srgb,var(--site-fg,#fff)_6%,var(--site-bg,#000))] mt-24 md:mt-32">
       <div className="mx-auto max-w-3xl px-6 py-20 md:py-28 text-center">
         <p className="eyebrow opacity-60 mb-6">Let’s get in touch</p>
         <h2 className="font-display text-5xl md:text-7xl italic font-light leading-none">Contact</h2>
@@ -20,7 +20,7 @@ export default function ContactSection({ about }: { about: About }) {
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 bg-ink px-7 py-4 text-white text-[0.7rem] uppercase tracking-[0.28em] transition-opacity hover:opacity-80"
+              className="inline-flex items-center gap-3 bg-[var(--site-fg,#fff)] px-7 py-4 text-[color:var(--site-bg,#000)] text-[0.7rem] uppercase tracking-[0.28em] transition-opacity hover:opacity-80"
             >
               <WhatsAppIcon /> WhatsApp
             </a>

@@ -52,5 +52,10 @@ export const toAbout = (a: DbAbout | null): About =>
         font_body: a.fontBody,
         font_logo: a.fontLogo,
         fonts_href: a.fontsHref,
+        menu_size: a.menuSize,
+        title_scale: a.titleScale,
+        text_scale: a.textScale,
+        bg_color: a.bgColor,
+        text_color: a.textColor,
       }
     : EMPTY_ABOUT;

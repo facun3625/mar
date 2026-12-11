@@ -8,6 +8,32 @@
   --color-sand-soft: #f4f1ee;
 }
 
+/* ---- Sitio público: colores configurables desde el panel (por defecto fondo negro, texto blanco) ---- */
+html:has(.site-root),
+body:has(.site-root),
+.site-root {
+  background: var(--site-bg, #000);
+  color: var(--site-fg, #fff);
+}
+body:has(.site-root) ::selection {
+  background: var(--site-fg, #fff);
+  color: var(--site-bg, #000);
+}
+.site-root .btn:hover {
+  background: var(--site-fg, #fff);
+  color: var(--site-bg, #000);
+  border-color: var(--site-fg, #fff);
+}
+/* Escala de títulos (se suma a la escala general del texto) */
+.site-root :is(h1, h2) {
+  zoom: var(--title-scale, 1);
+}
+/* El negro del selector de colores del editor se vería invisible: hereda el blanco */
+.site-root [style*="#111111"],
+.site-root [style*="rgb(17, 17, 17)"] {
+  color: inherit !important;
+}
+
 /* Logo: usa la tipografía del logo si se eligió una; si no, la de los títulos */
 .font-logo {
   font-family: var(--font-logo-ov, var(--font-cormorant)), "Book Antiqua", Palatino, serif;
