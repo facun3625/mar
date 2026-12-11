@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { setSliderMobile } from "@/app/admin/actions";
 import { btnCls, btnGhost, UploadButton } from "@/components/admin/ui";
 import type { Project } from "@/lib/types";
@@ -72,10 +73,11 @@ export default function MobileFraming({ project, onClose, onSaved }: { project: 
   const vis = nat ? Math.min(1, 9 / 19.5 / (nat.w / nat.h)) : 1;
   const showWide = mode === "crop" && !!nat && nat.w / nat.h > 9 / 19.5;
 
-  return (
+  // Portal al <body>: el panel anima sus páginas con transform, y eso haría que un "fixed" se mida contra la página y no contra la pantalla.
+  return createPortal(
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-0 backdrop-blur-sm sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="admin-enter max-h-[94svh] w-full max-w-3xl overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl sm:p-8" role="dialog" aria-modal="true" aria-label="Slider en celular">
-        <div className="flex items-start justify-between gap-4">
+      <div className="admin-enter flex max-h-[94svh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl" role="dialog" aria-modal="true" aria-label="Slider en celular">
+        <div className="flex shrink-0 items-start justify-between gap-4 px-6 pb-2 pt-6 sm:px-8 sm:pt-8">
           <div>
             <h2 className="font-display text-3xl font-medium">Slider en celular</h2>
             <p className="mt-1 text-sm text-neutral-500">{project.title}</p>
@@ -83,9 +85,10 @@ export default function MobileFraming({ project, onClose, onSaved }: { project: 
           <button type="button" onClick={onClose} aria-label="Cerrar" className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-500 transition hover:bg-neutral-100">✕</button>
         </div>
 
-        <div className="mt-6 grid gap-8 md:grid-cols-[230px_1fr]">
-          {/* Celular de vista previa */}
-          <div className="mx-auto w-[230px]">
+        {/* Zona con scroll: el título y los botones de abajo siempre quedan visibles */}
+        <div className="grid min-h-0 flex-1 gap-8 overflow-y-auto px-6 py-4 sm:px-8 md:grid-cols-[auto_1fr]">
+          {/* Celular de vista previa (se achica en pantallas bajas) */}
+          <div className="mx-auto" style={{ width: "clamp(140px, calc((100svh - 340px) / 2.2), 230px)" }}>
             <div className="rounded-[2.2rem] bg-ink p-2 shadow-xl">
               <div
                 ref={frame}
@@ -169,12 +172,13 @@ export default function MobileFraming({ project, onClose, onSaved }: { project: 
           </div>
         </div>
 
-        {err && <p className="mt-4 text-sm text-red-600">{err}</p>}
-        <div className="mt-8 flex flex-wrap items-center justify-end gap-3">
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-neutral-100 px-6 py-4 sm:px-8">
+          {err && <p className="mr-auto text-sm text-red-600">{err}</p>}
           <button type="button" className={btnGhost} onClick={onClose}>Cancelar</button>
           <button type="button" className={btnCls} disabled={busy || (mode === "own" && !own)} onClick={save}>{busy ? "Guardando…" : "Guardar"}</button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
