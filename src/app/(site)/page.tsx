@@ -7,7 +7,14 @@ export default async function Home() {
   // Slider: proyectos destacados (o, si no hay, los últimos). El orden se mezcla en cada visita.
   const featured = projects.filter((p) => p.featured);
   const slides = (featured.length ? featured : projects.slice(0, 15))
-    .map((p) => ({ src: p.hero_url ?? p.cover_url ?? "", title: p.title, slug: p.slug }))
+    .map((p) => ({
+      src: p.hero_url ?? p.cover_url ?? "",
+      title: p.title,
+      slug: p.slug,
+      mobileSrc: p.hero_mobile_url,
+      fx: p.hero_focus_x,
+      fy: p.hero_focus_y,
+    }))
     .filter((s) => s.src);
 
   return (

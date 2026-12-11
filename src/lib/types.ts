@@ -14,6 +14,9 @@ export type Project = {
   published: boolean;
   featured: boolean; // aparece en el slider de la Home
   hero_url: string | null; // imagen horizontal opcional para el slider
+  hero_mobile_url: string | null; // imagen vertical propia para celular (opcional)
+  hero_focus_x: number; // encuadre en celular (0-100) cuando no hay imagen propia
+  hero_focus_y: number;
   position: number;
   created_at: string;
 };

@@ -34,6 +34,11 @@ model Project {
   coverUrl    String?
   /// Imagen horizontal opcional para el slider de la Home
   heroUrl     String?
+  /// Slider en celular: imagen vertical propia (si no hay, se usa heroUrl/cover con el encuadre elegido)
+  heroMobileUrl String?
+  /// Punto de enfoque (0-100 %) de la imagen horizontal cuando se recorta en celular
+  heroFocusX  Int     @default(50)
+  heroFocusY  Int     @default(50)
   /// [{ id, type: "image" | "video", url }]
   blocks      Json      @default("[]")
   published   Boolean   @default(true)

@@ -20,6 +20,9 @@ const EMPTY: Form = {
   published: true,
   featured: false,
   hero_url: null,
+  hero_mobile_url: null,
+  hero_focus_x: 50,
+  hero_focus_y: 50,
 };
 
 export default function ProjectForm({ id }: { id: string | null }) {

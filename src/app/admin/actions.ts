@@ -86,7 +86,20 @@ export async function setSlider(id: string, featured: boolean, heroUrl?: string 
   }
   await prisma.project.update({
     where: { id },
-    data: { featured, ...(!featured ? { heroUrl: null } : heroUrl !== undefined ? { heroUrl: uploadUrl(heroUrl) } : {}) },
+    data: { featured, ...(!featured ? { heroUrl: null, heroMobileUrl: null, heroFocusX: 50, heroFocusY: 50 } : heroUrl !== undefined ? { heroUrl: uploadUrl(heroUrl) } : {}) },
+  });
+  done();
+  return { ok: true };
+}
+
+// Cómo se ve el slider en celular: imagen vertical propia (url) o encuadre de la imagen horizontal (x, y en %).
+export async function setSliderMobile(id: string, v: { url: string | null; x: number; y: number }): Promise<Result> {
+  await requireAdmin();
+  const own = await ownMedia();
+  const clamp = (n: number) => Math.min(100, Math.max(0, Math.round(Number(n)) || 50));
+  await prisma.project.update({
+    where: { id },
+    data: { heroMobileUrl: own(v.url) ? v.url : null, heroFocusX: clamp(v.x), heroFocusY: clamp(v.y) },
   });
   done();
   return { ok: true };
@@ -121,6 +134,7 @@ export async function saveProject(id: string | null, input: ProjectInput): Promi
     description: cleanRich(input.description ?? ""),
     coverUrl: uploadUrl(input.cover_url),
     heroUrl: input.featured ? uploadUrl(input.hero_url) : null,
+    ...(input.featured ? {} : { heroMobileUrl: null, heroFocusX: 50, heroFocusY: 50 }),
     blocks: cleanBlocks(input.blocks, own) as unknown as object,
     published: !!input.published,
     featured: !!input.featured,

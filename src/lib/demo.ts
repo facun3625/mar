@@ -33,6 +33,9 @@ const base = (i: number, title: string, cat: string, disciplines: string, blocks
   published: true,
   featured: i <= 8,
   hero_url: i <= 8 ? img(`hero${i}`, 2400, 1500) : null,
+  hero_mobile_url: null,
+  hero_focus_x: 50,
+  hero_focus_y: 50,
   position: i,
   created_at: new Date(2026, 0, 1 + i).toISOString(),
 });

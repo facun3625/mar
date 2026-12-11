@@ -100,6 +100,9 @@ body {
   transition: border-radius 1s cubic-bezier(0.65, 0, 0.35, 1);
 }
 .hw-stage.zoomed .hw-card { border-radius: 0; }
+@media (max-width: 767px) {
+  .hw-img { object-position: var(--fx, 50%) var(--fy, 50%); }
+}
 .hw-layer { transition: opacity 0.25s ease-in-out; } /* fundido muy corto entre imágenes */
 .hw.settle, .hw.settle * { transition: none !important; }
 

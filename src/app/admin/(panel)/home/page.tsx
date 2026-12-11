@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getAboutAdmin, listProjectsAdmin, saveAbout, setSlider } from "@/app/admin/actions";
+import MobileFraming from "@/components/admin/MobileFraming";
 import { btnCls, btnGhost, Field, inputCls, UploadButton } from "@/components/admin/ui";
 import { EMPTY_ABOUT, type About, type Project } from "@/lib/types";
 
@@ -13,6 +14,7 @@ export default function HomeAdmin() {
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState("");
   const [gridMsg, setGridMsg] = useState("");
+  const [framing, setFraming] = useState<Project | null>(null);
 
   const load = useCallback(async () => {
     const [r, about] = await Promise.all([listProjectsAdmin(), getAboutAdmin()]);
@@ -85,12 +87,21 @@ export default function HomeAdmin() {
                       {p.hero_url ? "Con imagen horizontal propia" : "Usa la portada del proyecto"}
                       {!p.published && " · ⚠ sin publicar: no se ve en el sitio"}
                     </p>
+                    <p className="mt-0.5 text-xs text-neutral-500">
+                      📱 Celular:{" "}
+                      {p.hero_mobile_url
+                        ? "imagen vertical propia"
+                        : p.hero_focus_x !== 50 || p.hero_focus_y !== 50
+                          ? "encuadre personalizado"
+                          : "centrado (sin ajustar)"}
+                    </p>
                   </div>
                   <div className="flex flex-wrap items-start gap-2">
                     <UploadButton label={p.hero_url ? "Cambiar imagen" : "Subir imagen horizontal"} onUploaded={([u]) => change(p.id, true, u)} />
                     {p.hero_url && (
                       <button type="button" className={btnGhost} onClick={() => change(p.id, true, null)}>Usar portada</button>
                     )}
+                    <button type="button" className={btnGhost} onClick={() => setFraming(p)}>📱 Ajustar en celular</button>
                     <button type="button" className={`${btnGhost} text-red-600`} onClick={() => change(p.id, false)}>Quitar del slider</button>
                   </div>
                 </div>
@@ -117,6 +128,17 @@ export default function HomeAdmin() {
           </div>
         )}
       </section>
+
+      {framing && (
+        <MobileFraming
+          project={framing}
+          onClose={() => setFraming(null)}
+          onSaved={() => {
+            setFraming(null);
+            load();
+          }}
+        />
+      )}
 
       <form onSubmit={saveGrid} className="max-w-xl space-y-4">
         <h2 className="font-display text-2xl font-medium">Grilla de trabajos</h2>

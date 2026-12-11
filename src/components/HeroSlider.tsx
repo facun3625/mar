@@ -3,7 +3,30 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-export type Slide = { src: string; title: string; slug: string };
+export type Slide = {
+  src: string;
+  title: string;
+  slug: string;
+  mobileSrc?: string | null; // imagen vertical propia para celular
+  fx?: number; // encuadre en celular (0-100) de la imagen horizontal
+  fy?: number;
+};
+
+// En celular: imagen propia si hay; si no, la horizontal con el encuadre elegido (CSS .hw-img).
+function SlideImage({ sl, className, priority }: { sl: Slide; className: string; priority?: boolean }) {
+  return (
+    <picture>
+      {sl.mobileSrc && <source media="(max-width: 767px)" srcSet={sl.mobileSrc} />}
+      <img
+        src={sl.src}
+        alt=""
+        fetchPriority={priority ? "high" : "low"}
+        className={`hw-img ${className}`}
+        style={{ "--fx": `${sl.fx ?? 50}%`, "--fy": `${sl.fy ?? 50}%` } as React.CSSProperties}
+      />
+    </picture>
+  );
+}
 
 const MAX = 15; // proyectos por visita
 const BURST = 5; // imágenes a pantalla completa antes de retroceder
@@ -97,8 +120,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
       aria-label={`Ver proyecto: ${sl.title}`}
       tabIndex={i === 0 && zoomed ? 0 : -1}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={sl.src} alt="" fetchPriority={prio ? "high" : "low"} className="absolute inset-0 h-full w-full object-cover" />
+      <SlideImage sl={sl} priority={prio} className="absolute inset-0 h-full w-full object-cover" />
     </Link>
   );
 
@@ -115,11 +137,9 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
       {order &&
         // con pocos proyectos las imágenes se repiten: se quitan duplicados para no repetir keys
         [...new Map([at(c - 1), at(c), at(c + 1)].map((x) => [x.slug, x])).values()].map((sl) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <SlideImage
             key={sl.slug}
-            src={sl.src}
-            alt=""
+            sl={sl}
             className={`hw-layer absolute inset-0 h-full w-full object-cover ${sl.slug === current?.slug ? "opacity-100" : "opacity-0"}`}
           />
         ))}
