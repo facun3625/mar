@@ -25,7 +25,7 @@ body:has(.site-root) ::selection {
   border-color: var(--site-fg, #fff);
 }
 /* Escala de títulos (se suma a la escala general del texto) */
-.site-root :is(h1, h2) {
+.site-root :is(h1, h2):not(.eyebrow) {
   zoom: var(--title-scale, 1);
 }
 /* El negro del selector de colores del editor se vería invisible: hereda el blanco */
