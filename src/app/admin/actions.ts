@@ -221,10 +221,39 @@ export async function getAboutAdmin(): Promise<About> {
   return toAbout(await prisma.about.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } }));
 }
 
-export async function saveSite(a: Pick<About, "site_title" | "site_description" | "logo_text" | "favicon_url">): Promise<Result> {
+const FONT_NAME = /^[A-Za-z0-9][A-Za-z0-9 ]{1,40}$/;
+const FONT_VARIANTS = [":ital,wght@0,400;0,700;1,400;1,700", ":wght@400;700", ""];
+
+// Busca la tipografía en Google Fonts y devuelve el pedacito de URL que funciona (o null si no existe)
+async function fontSpec(name: string): Promise<string | null> {
+  const fam = name.trim().replace(/\s+/g, "+");
+  for (const v of FONT_VARIANTS) {
+    try {
+      const r = await fetch(`https://fonts.googleapis.com/css2?family=${fam}${v}&display=swap`, { signal: AbortSignal.timeout(6000) });
+      if (r.ok) return `family=${fam}${v}`;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+export async function saveSite(a: Pick<About, "site_title" | "site_description" | "logo_text" | "favicon_url" | "font_display" | "font_body" | "font_logo">): Promise<Result> {
   await requireAdmin();
   const own = await ownMedia();
+  const names = { display: (a.font_display ?? "").trim(), body: (a.font_body ?? "").trim(), logo: (a.font_logo ?? "").trim() };
+  const specs: string[] = [];
+  for (const n of new Set(Object.values(names).filter(Boolean))) {
+    if (!FONT_NAME.test(n)) return { ok: false, error: `«${n}» no es un nombre de tipografía válido.` };
+    const spec = await fontSpec(n);
+    if (!spec) return { ok: false, error: `No encontré «${n}» en Google Fonts. Revisá que esté escrito igual que en fonts.google.com.` };
+    specs.push(spec);
+  }
   const data = {
+    fontDisplay: names.display,
+    fontBody: names.body,
+    fontLogo: names.logo,
+    fontsHref: specs.length ? `https://fonts.googleapis.com/css2?${specs.join("&")}&display=swap` : "",
     siteTitle: (a.site_title ?? "").trim() || "Mar Mendez",
     siteDescription: (a.site_description ?? "").trim(),
     logoText: (a.logo_text ?? "").trim() || "Mar Mendez",

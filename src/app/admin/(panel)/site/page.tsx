@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { getAboutAdmin, saveSite } from "@/app/admin/actions";
+import FontPicker from "@/components/admin/FontPicker";
 import { btnCls, btnGhost, Field, inputCls, UploadButton } from "@/components/admin/ui";
 import { EMPTY_ABOUT, type About } from "@/lib/types";
 
-type S = Pick<About, "site_title" | "site_description" | "logo_text" | "favicon_url">;
+type S = Pick<About, "site_title" | "site_description" | "logo_text" | "favicon_url" | "font_display" | "font_body" | "font_logo">;
 
 export default function SiteAdmin() {
   const [s, setS] = useState<S>(EMPTY_ABOUT);
@@ -14,7 +15,7 @@ export default function SiteAdmin() {
 
   useEffect(() => {
     getAboutAdmin().then((a) => {
-      setS({ site_title: a.site_title, site_description: a.site_description, logo_text: a.logo_text, favicon_url: a.favicon_url });
+      setS({ site_title: a.site_title, site_description: a.site_description, logo_text: a.logo_text, favicon_url: a.favicon_url, font_display: a.font_display, font_body: a.font_body, font_logo: a.font_logo });
       setLoading(false);
     });
   }, []);
@@ -43,6 +44,16 @@ export default function SiteAdmin() {
           <p className="eyebrow mb-2 opacity-50">Vista previa</p>
           <span className="font-display text-2xl font-bold tracking-[0.18em] uppercase">{s.logo_text || "…"}</span>
         </div>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="border-b border-neutral-200/70 pb-2 text-[0.95rem] font-medium">Tipografías</h2>
+        <p className="text-sm text-neutral-600">
+          Elegí de la lista o escribí el nombre de cualquier tipografía de <a href="https://fonts.google.com" target="_blank" rel="noreferrer" className="underline">fonts.google.com</a> (tal cual aparece ahí). Dejá vacío para usar la de por defecto.
+        </p>
+        <FontPicker label="Títulos" hint="Títulos grandes y destacados (por defecto: Cormorant Garamond)." value={s.font_display} onChange={(v) => set("font_display", v)} />
+        <FontPicker label="Textos" hint="Párrafos, menú y botones (por defecto: Average)." value={s.font_body} onChange={(v) => set("font_body", v)} />
+        <FontPicker label="Logo" hint="Vacío = usa la de los títulos." value={s.font_logo} onChange={(v) => set("font_logo", v)} uppercase />
       </section>
 
       <section className="space-y-3">

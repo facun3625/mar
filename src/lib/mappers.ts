@@ -48,5 +48,9 @@ export const toAbout = (a: DbAbout | null): About =>
         site_description: a.siteDescription,
         logo_text: a.logoText,
         favicon_url: a.faviconUrl,
+        font_display: a.fontDisplay,
+        font_body: a.fontBody,
+        font_logo: a.fontLogo,
+        fonts_href: a.fontsHref,
       }
     : EMPTY_ABOUT;

@@ -32,6 +32,10 @@ export type About = {
   site_description: string;
   logo_text: string; // texto del logo (header, footer, login)
   favicon_url: string | null;
+  font_display: string; // títulos
+  font_body: string; // textos
+  font_logo: string; // logo (vacío = igual que títulos)
+  fonts_href: string; // URL de Google Fonts ya validada
   intro: string;
   services: string[];
   clients: string[]; // proyectos destacados
@@ -58,6 +62,10 @@ export const EMPTY_ABOUT: About = {
   site_description: "Portfolio de fotografía y branding.",
   logo_text: "Mar Mendez",
   favicon_url: null,
+  font_display: "",
+  font_body: "",
+  font_logo: "",
+  fonts_href: "",
   intro: "",
   services: [],
   clients: [],

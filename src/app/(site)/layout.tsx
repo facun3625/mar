@@ -7,8 +7,24 @@ import { getAbout } from "@/lib/data";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const about = await getAbout();
+  const q = (n: string) => `"${n.replace(/["\\]/g, "")}"`;
+  const css = [
+    about.font_display && `--font-cormorant:${q(about.font_display)};`,
+    about.font_body && `--font-average:${q(about.font_body)};`,
+    about.font_logo && `--font-logo-ov:${q(about.font_logo)};`,
+  ]
+    .filter(Boolean)
+    .join("");
   return (
     <>
+      {about.fonts_href && css && (
+        <>
+          <link rel="preconnect" href="https://fonts.googleapis.com" />
+          <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+          <link rel="stylesheet" href={about.fonts_href} precedence="default" />
+          <style dangerouslySetInnerHTML={{ __html: `html:root{${css}}` }} />
+        </>
+      )}
       <Suspense fallback={<div className="h-16 md:h-20" />}>
         <Header email={about.email} socials={about.socials} logo={about.logo_text} />
       </Suspense>

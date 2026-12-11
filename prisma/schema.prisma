@@ -89,4 +89,9 @@ model About {
   siteDescription String   @default("Portfolio de fotografía y branding.")
   logoText        String   @default("Mar Mendez")
   faviconUrl      String?
+  /// Tipografías (nombres de Google Fonts; vacío = las de por defecto) y URL CSS ya validada
+  fontDisplay     String   @default("")
+  fontBody        String   @default("")
+  fontLogo        String   @default("")
+  fontsHref       String   @default("")
 }

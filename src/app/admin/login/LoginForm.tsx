@@ -24,7 +24,7 @@ export default function LoginForm({ logo }: { logo: string }) {
         <img src={BG} alt="" className="absolute inset-0 h-full w-full object-cover opacity-85" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-black/30" />
         <div className="relative flex h-full flex-col justify-between p-6 md:p-12 text-white">
-          <span className="font-display text-xl md:text-2xl tracking-[0.18em] uppercase">{logo}</span>
+          <span className="font-logo text-xl md:text-2xl tracking-[0.18em] uppercase">{logo}</span>
         </div>
       </div>
 

@@ -8,6 +8,11 @@
   --color-sand-soft: #f4f1ee;
 }
 
+/* Logo: usa la tipografía del logo si se eligió una; si no, la de los títulos */
+.font-logo {
+  font-family: var(--font-logo-ov, var(--font-cormorant)), "Book Antiqua", Palatino, serif;
+}
+
 html {
   scroll-behavior: smooth;
 }

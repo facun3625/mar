@@ -62,6 +62,10 @@ export const DEMO_ABOUT: About = {
   site_description: "Portfolio de fotografía y branding.",
   logo_text: "Mar Mendez",
   favicon_url: null,
+  font_display: "",
+  font_body: "",
+  font_logo: "",
+  fonts_href: "",
   intro:
     "I specialise in creating a unique visual story for every couple. A signature style that is entirely yours, with a big focus on those natural and candid moments that make your day unforgettable.\n\nMy vision of every project is based on a documentary style, as natural and honest as possible, so the photos show exactly how the day felt. Although I’m based in London, I feel very lucky to travel around the world doing what I love the most.",
   services: ["Wedding Photography", "Editorial & Fashion", "Art Direction", "Visual Identity", "Corporate Events", "Photography Direction"],
