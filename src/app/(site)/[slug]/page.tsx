@@ -47,7 +47,7 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
           {project.disciplines && <p className="eyebrow mb-6 opacity-70 leading-relaxed">{project.disciplines}</p>}
           {project.description && (
             <div
-              className="text-base md:text-[17px] leading-[1.75] [&_p]:mb-5 [&_p:last-child]:mb-0"
+              className="text-[length:var(--ds-size,17px)] leading-[1.75] [&_p]:mb-5 [&_p:last-child]:mb-0"
               dangerouslySetInnerHTML={{ __html: cleanRich(project.description) }}
             />
           )}

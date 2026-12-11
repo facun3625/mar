@@ -72,6 +72,7 @@ export const DEMO_ABOUT: About = {
   grid_title_size: 13,
   project_title_size: 40,
   home_title_size: 32,
+  desc_size: 17,
   contact_title: "Get in touch",
   contact_text: "I'm always open to new collaborations and opportunities for growth.",
   contact_note: "CV available upon request.",

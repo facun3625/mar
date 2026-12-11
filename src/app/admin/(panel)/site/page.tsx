@@ -6,7 +6,7 @@ import FontPicker from "@/components/admin/FontPicker";
 import { btnCls, btnGhost, Field, inputCls, UploadButton } from "@/components/admin/ui";
 import { EMPTY_ABOUT, type About } from "@/lib/types";
 
-type S = Pick<About, "site_title" | "site_description" | "logo_text" | "favicon_url" | "font_display" | "font_body" | "font_logo" | "menu_size" | "title_scale" | "project_nav_size" | "grid_title_size" | "project_title_size" | "home_title_size" | "accent_color" | "text_scale" | "bg_color" | "text_color">;
+type S = Pick<About, "site_title" | "site_description" | "logo_text" | "favicon_url" | "font_display" | "font_body" | "font_logo" | "menu_size" | "title_scale" | "project_nav_size" | "grid_title_size" | "project_title_size" | "home_title_size" | "desc_size" | "accent_color" | "text_scale" | "bg_color" | "text_color">;
 
 export default function SiteAdmin() {
   const [s, setS] = useState<S>(EMPTY_ABOUT);
@@ -16,7 +16,7 @@ export default function SiteAdmin() {
 
   useEffect(() => {
     getAboutAdmin().then((a) => {
-      setS({ site_title: a.site_title, site_description: a.site_description, logo_text: a.logo_text, favicon_url: a.favicon_url, font_display: a.font_display, font_body: a.font_body, font_logo: a.font_logo, menu_size: a.menu_size, title_scale: a.title_scale, project_nav_size: a.project_nav_size, grid_title_size: a.grid_title_size, project_title_size: a.project_title_size, home_title_size: a.home_title_size, accent_color: a.accent_color, text_scale: a.text_scale, bg_color: a.bg_color, text_color: a.text_color });
+      setS({ site_title: a.site_title, site_description: a.site_description, logo_text: a.logo_text, favicon_url: a.favicon_url, font_display: a.font_display, font_body: a.font_body, font_logo: a.font_logo, menu_size: a.menu_size, title_scale: a.title_scale, project_nav_size: a.project_nav_size, grid_title_size: a.grid_title_size, project_title_size: a.project_title_size, home_title_size: a.home_title_size, desc_size: a.desc_size, accent_color: a.accent_color, text_scale: a.text_scale, bg_color: a.bg_color, text_color: a.text_color });
       setLoading(false);
     });
   }, []);
@@ -104,6 +104,9 @@ export default function SiteAdmin() {
         <h2 className="border-b border-neutral-200/70 pb-2 text-[0.95rem] font-medium">Tamaños</h2>
         <Field label={`Menú: ${s.menu_size} px`} hint="Home, portfolio, about, contact (en computadora). Por defecto 18.">
           <input type="range" min={6} max={60} step={1} value={s.menu_size} onChange={(e) => set("menu_size", Number(e.target.value))} className="w-full accent-black" />
+        </Field>
+        <Field label={`Texto de descripción de cada proyecto: ${s.desc_size} px`} hint="El texto que va debajo de la portada de cada proyecto. Por defecto 17.">
+          <input type="range" min={8} max={60} step={1} value={s.desc_size} onChange={(e) => set("desc_size", Number(e.target.value))} className="w-full accent-black" />
         </Field>
         <Field label={`«Selected work» del Home: ${s.home_title_size} px`} hint="El título sobre la grilla de proyectos. Por defecto 32. La tipografía se cambia arriba, en «Títulos».">
           <input type="range" min={12} max={160} step={1} value={s.home_title_size} onChange={(e) => set("home_title_size", Number(e.target.value))} className="w-full accent-black" />

@@ -42,6 +42,7 @@ export type About = {
   grid_title_size: number; // px del título en la grilla
   project_title_size: number; // px del título dentro de un proyecto
   home_title_size: number; // px del «Selected work» del Home
+  desc_size: number; // px del texto de descripción de un proyecto
   contact_title: string;
   contact_text: string;
   contact_note: string;
@@ -85,6 +86,7 @@ export const EMPTY_ABOUT: About = {
   grid_title_size: 13,
   project_title_size: 40,
   home_title_size: 32,
+  desc_size: 17,
   contact_title: "Get in touch",
   contact_text: "I'm always open to new collaborations and opportunities for growth.",
   contact_note: "CV available upon request.",

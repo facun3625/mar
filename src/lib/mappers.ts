@@ -58,6 +58,7 @@ export const toAbout = (a: DbAbout | null): About =>
         grid_title_size: a.gridTitleSize,
         project_title_size: a.projectTitleSize,
         home_title_size: a.homeTitleSize,
+        desc_size: a.descSize,
         contact_title: a.contactTitle,
         contact_text: a.contactText,
         contact_note: a.contactNote,
