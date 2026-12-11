@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ShareButton from "@/components/ShareButton";
 import VideoEmbed from "@/components/VideoEmbed";
-import { getCategories, getProject, getProjects } from "@/lib/data";
+import { getProject, getProjects } from "@/lib/data";
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -26,10 +26,9 @@ export default function ProjectPage({ params }: PageProps<"/[slug]">) {
 
 async function ProjectContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [project, projects, categories] = await Promise.all([getProject(slug), getProjects(), getCategories()]);
+  const [project, projects] = await Promise.all([getProject(slug), getProjects()]);
   if (!project) notFound();
 
-  const category = categories.find((c) => c.id === project.category_id);
   const i = projects.findIndex((p) => p.id === project.id);
   const next = projects.length > 1 ? projects[(i + 1) % projects.length] : null;
   const prev = projects.length > 1 ? projects[(i - 1 + projects.length) % projects.length] : null;
@@ -38,22 +37,17 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
     <article>
       {project.cover_url && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={project.cover_url}
-          alt={project.title}
-          className="w-full h-[60svh] md:h-[85svh] object-cover mt-16 md:mt-20"
-        />
+        <img src={project.cover_url} alt={project.title} className="w-full h-[60svh] md:h-[85svh] object-cover mt-16 md:mt-20" />
       )}
 
-      {/* Texto en una columna angosta al costado (izquierda), como en la referencia */}
-      <header className="px-5 md:px-10 pt-10 md:pt-14 pb-12 md:pb-16 grid md:grid-cols-[minmax(0,26rem)_1fr]">
+      {/* Debajo de la portada va directo el texto (la descripción ya trae el nombre del proyecto) */}
+      <header className="px-5 md:px-10 pt-10 md:pt-14 pb-12 md:pb-16 grid md:grid-cols-[minmax(0,46rem)_1fr]">
         <div className="text-left">
-          {category && <p className="eyebrow opacity-60 mb-3">{category.name}</p>}
-          <h1 className="font-display text-[length:min(var(--pt-size,40px),12vw)] italic font-light leading-tight">{project.title}</h1>
-          {project.disciplines && <p className="eyebrow mt-4 opacity-70 leading-relaxed">{project.disciplines}</p>}
+          <h1 className="sr-only">{project.title}</h1>
+          {project.disciplines && <p className="eyebrow mb-6 opacity-70 leading-relaxed">{project.disciplines}</p>}
           {project.description && (
             <div
-              className="mt-8 text-base md:text-[17px] leading-[1.75] [&_p]:mb-5 [&_p:last-child]:mb-0"
+              className="text-base md:text-[17px] leading-[1.75] [&_p]:mb-5 [&_p:last-child]:mb-0"
               dangerouslySetInnerHTML={{ __html: cleanRich(project.description) }}
             />
           )}

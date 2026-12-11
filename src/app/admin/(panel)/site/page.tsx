@@ -105,9 +105,6 @@ export default function SiteAdmin() {
         <Field label={`Menú: ${s.menu_size} px`} hint="Home, portfolio, about, contact (en computadora). Por defecto 18.">
           <input type="range" min={6} max={60} step={1} value={s.menu_size} onChange={(e) => set("menu_size", Number(e.target.value))} className="w-full accent-black" />
         </Field>
-        <Field label={`Título dentro de cada proyecto (ej. «Chiko»): ${s.project_title_size} px`} hint="El título grande al entrar a un proyecto. Por defecto 40. La tipografía se cambia arriba, en «Títulos».">
-          <input type="range" min={12} max={160} step={1} value={s.project_title_size} onChange={(e) => set("project_title_size", Number(e.target.value))} className="w-full accent-black" />
-        </Field>
         <Field label={`«Selected work» del Home: ${s.home_title_size} px`} hint="El título sobre la grilla de proyectos. Por defecto 32. La tipografía se cambia arriba, en «Títulos».">
           <input type="range" min={12} max={160} step={1} value={s.home_title_size} onChange={(e) => set("home_title_size", Number(e.target.value))} className="w-full accent-black" />
         </Field>
