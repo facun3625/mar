@@ -10,13 +10,15 @@ export const btnCls =
 export const btnGhost =
   "inline-flex items-center justify-center rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm transition duration-200 hover:border-neutral-400 hover:bg-neutral-50 active:scale-[0.98] disabled:opacity-40";
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+// plain: usar un <div> en vez de <label> (editores con varios controles; si no, un clic dentro activa el primer botón/select)
+export function Field({ label, hint, children, plain }: { label: string; hint?: string; children: React.ReactNode; plain?: boolean }) {
+  const Tag = plain ? "div" : "label";
   return (
-    <label className="block">
+    <Tag className="block">
       <span className="mb-1.5 block text-sm font-medium">{label}</span>
       {children}
       {hint && <span className="mt-1 block text-xs text-neutral-500">{hint}</span>}
-    </label>
+    </Tag>
   );
 }
 

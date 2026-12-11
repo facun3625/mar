@@ -116,7 +116,7 @@ export default function ProjectForm({ id }: { id: string | null }) {
         </Field>
       </div>
 
-      <Field label="Texto explicativo">
+      <Field plain label="Texto explicativo">
         <RichTextEditor value={form.description} onChange={(html) => set("description", html)} />
       </Field>
 

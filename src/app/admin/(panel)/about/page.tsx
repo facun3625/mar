@@ -83,7 +83,7 @@ export default function AboutAdmin() {
       <Field label="Roles / profesiones" hint="Uno por línea. Ej: Brand & Graphic Designer">
         <textarea className={`${inputCls} min-h-24`} value={rolesTxt} onChange={(e) => setRolesTxt(e.target.value)} onBlur={() => set("roles", lines(rolesTxt))} />
       </Field>
-      <Field label="Texto de presentación" hint="Dejá una línea en blanco entre párrafos. El primer párrafo también se muestra en el Home.">
+      <Field plain label="Texto de presentación" hint="Dejá una línea en blanco entre párrafos. El primer párrafo también se muestra en el Home.">
         <RichTextEditor value={a.intro} onChange={(html) => set("intro", html)} />
       </Field>
 
