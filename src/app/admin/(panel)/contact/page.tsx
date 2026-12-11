@@ -34,6 +34,12 @@ export default function ContactAdmin() {
       <h1 className="font-display text-4xl font-medium tracking-tight">Contacto y redes</h1>
 
       <p className="text-sm text-neutral-600">Se muestra en la sección Contacto al fondo del sitio y en el botón de WhatsApp.</p>
+      <fieldset className="space-y-4 rounded-2xl border border-neutral-200 p-5">
+        <legend className="px-2 text-sm font-medium">Textos de la sección Contacto</legend>
+        <Field label="Título" hint="Ej: Get in touch. Se muestra en mayúsculas y con el color de acento (se cambia en Sitio → Colores)."><input className={inputCls} value={a.contact_title} onChange={(e) => set("contact_title", e.target.value)} /></Field>
+        <Field label="Frase"><input className={inputCls} value={a.contact_text} onChange={(e) => set("contact_text", e.target.value)} /></Field>
+        <Field label="Nota al pie" hint="Ej: CV available upon request. Vacío = no se muestra."><input className={inputCls} value={a.contact_note} onChange={(e) => set("contact_note", e.target.value)} /></Field>
+      </fieldset>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Teléfono (se muestra en el About)"><input className={inputCls} value={a.phone} onChange={(e) => set("phone", e.target.value)} placeholder="07591 464679" /></Field>
         <Field label="Email"><input type="email" className={inputCls} value={a.email} onChange={(e) => set("email", e.target.value)} /></Field>

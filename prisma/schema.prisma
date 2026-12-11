@@ -105,6 +105,11 @@ model About {
   /// Tamaño (px) del título dentro de cada proyecto y del «Selected work» del Home
   projectTitleSize Int     @default(40)
   homeTitleSize   Int      @default(32)
+  /// Sección Contacto: título, frase y nota; color de acento del título
+  contactTitle    String   @default("Get in touch")
+  contactText     String   @default("I'm always open to new collaborations and opportunities for growth.")
+  contactNote     String   @default("CV available upon request.")
+  accentColor     String   @default("#4a7cff")
   textScale       Int      @default(100)
   /// Colores del sitio público (hex)
   bgColor         String   @default("#000000")

@@ -6,7 +6,7 @@ import FontPicker from "@/components/admin/FontPicker";
 import { btnCls, btnGhost, Field, inputCls, UploadButton } from "@/components/admin/ui";
 import { EMPTY_ABOUT, type About } from "@/lib/types";
 
-type S = Pick<About, "site_title" | "site_description" | "logo_text" | "favicon_url" | "font_display" | "font_body" | "font_logo" | "menu_size" | "title_scale" | "project_nav_size" | "grid_title_size" | "project_title_size" | "home_title_size" | "text_scale" | "bg_color" | "text_color">;
+type S = Pick<About, "site_title" | "site_description" | "logo_text" | "favicon_url" | "font_display" | "font_body" | "font_logo" | "menu_size" | "title_scale" | "project_nav_size" | "grid_title_size" | "project_title_size" | "home_title_size" | "accent_color" | "text_scale" | "bg_color" | "text_color">;
 
 export default function SiteAdmin() {
   const [s, setS] = useState<S>(EMPTY_ABOUT);
@@ -16,7 +16,7 @@ export default function SiteAdmin() {
 
   useEffect(() => {
     getAboutAdmin().then((a) => {
-      setS({ site_title: a.site_title, site_description: a.site_description, logo_text: a.logo_text, favicon_url: a.favicon_url, font_display: a.font_display, font_body: a.font_body, font_logo: a.font_logo, menu_size: a.menu_size, title_scale: a.title_scale, project_nav_size: a.project_nav_size, grid_title_size: a.grid_title_size, project_title_size: a.project_title_size, home_title_size: a.home_title_size, text_scale: a.text_scale, bg_color: a.bg_color, text_color: a.text_color });
+      setS({ site_title: a.site_title, site_description: a.site_description, logo_text: a.logo_text, favicon_url: a.favicon_url, font_display: a.font_display, font_body: a.font_body, font_logo: a.font_logo, menu_size: a.menu_size, title_scale: a.title_scale, project_nav_size: a.project_nav_size, grid_title_size: a.grid_title_size, project_title_size: a.project_title_size, home_title_size: a.home_title_size, accent_color: a.accent_color, text_scale: a.text_scale, bg_color: a.bg_color, text_color: a.text_color });
       setLoading(false);
     });
   }, []);
@@ -137,7 +137,7 @@ export default function SiteAdmin() {
       <div className={tab === "color" ? "space-y-8" : "hidden"}>
         <section className="space-y-5">
           <h2 className="border-b border-neutral-200/70 pb-2 text-[0.95rem] font-medium">Colores del sitio</h2>
-          {([["bg_color", "Color de fondo"], ["text_color", "Color de la tipografía"]] as const).map(([k, l]) => (
+          {([["bg_color", "Color de fondo"], ["text_color", "Color de la tipografía"], ["accent_color", "Color de acento (título de Contacto)"]] as const).map(([k, l]) => (
             <Field key={k} plain label={l}>
               <div className="flex items-center gap-3">
                 <input type="color" value={s[k]} onChange={(e) => set(k, e.target.value)} className="h-11 w-14 cursor-pointer rounded-xl border border-neutral-200 bg-white p-1" aria-label={l} />

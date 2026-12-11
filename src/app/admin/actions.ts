@@ -260,7 +260,7 @@ async function fontSpec(name: string): Promise<string | null> {
   return null;
 }
 
-export async function saveSite(a: Pick<About, "site_title" | "site_description" | "logo_text" | "favicon_url" | "font_display" | "font_body" | "font_logo" | "menu_size" | "title_scale" | "project_nav_size" | "grid_title_size" | "project_title_size" | "home_title_size" | "text_scale" | "bg_color" | "text_color">): Promise<Result> {
+export async function saveSite(a: Pick<About, "site_title" | "site_description" | "logo_text" | "favicon_url" | "font_display" | "font_body" | "font_logo" | "menu_size" | "title_scale" | "project_nav_size" | "grid_title_size" | "project_title_size" | "home_title_size" | "accent_color" | "text_scale" | "bg_color" | "text_color">): Promise<Result> {
   await requireAdmin();
   const own = await ownMedia();
   const names = { display: (a.font_display ?? "").trim(), body: (a.font_body ?? "").trim(), logo: (a.font_logo ?? "").trim() };
@@ -275,6 +275,7 @@ export async function saveSite(a: Pick<About, "site_title" | "site_description" 
   const data = {
     bgColor: /^#[0-9a-fA-F]{6}$/.test(a.bg_color ?? "") ? a.bg_color.toLowerCase() : "#000000",
     textColor: /^#[0-9a-fA-F]{6}$/.test(a.text_color ?? "") ? a.text_color.toLowerCase() : "#ffffff",
+    accentColor: /^#[0-9a-fA-F]{6}$/.test(a.accent_color ?? "") ? a.accent_color.toLowerCase() : "#4a7cff",
     projectTitleSize: Math.min(160, Math.max(12, Math.round(Number(a.project_title_size)) || 40)),
     homeTitleSize: Math.min(160, Math.max(12, Math.round(Number(a.home_title_size)) || 32)),
     gridTitleSize: Math.min(60, Math.max(6, Math.round(Number(a.grid_title_size)) || 13)),
@@ -318,6 +319,9 @@ export async function saveAbout(a: About): Promise<Result> {
     projectsLabel: (a.projects_label ?? "").trim(),
     sideLabel: (a.side_label ?? "").trim(),
     phone: (a.phone ?? "").trim().slice(0, 40),
+    contactTitle: (a.contact_title ?? "").trim().slice(0, 80),
+    contactText: (a.contact_text ?? "").trim().slice(0, 300),
+    contactNote: (a.contact_note ?? "").trim().slice(0, 200),
     images: (a.images ?? []).filter((u) => own(u)),
     email: a.email?.trim() ?? "",
     whatsapp: (a.whatsapp ?? "").replace(/\D/g, ""),

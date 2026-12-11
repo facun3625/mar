@@ -45,17 +45,22 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
         />
       )}
 
-      <header className="mx-auto max-w-3xl px-6 pt-14 md:pt-20 pb-12 md:pb-16 text-center">
-        {category && <p className="eyebrow opacity-60 mb-4">{category.name}</p>}
-        <h1 className="font-display text-[length:min(var(--pt-size,40px),12vw)] italic font-light leading-none">{project.title}</h1>
-        {project.disciplines && <p className="eyebrow mt-6 opacity-70 leading-relaxed">{project.disciplines}</p>}
-        {project.description && (
-          <div
-            className="mt-10 text-base md:text-lg leading-[1.9] text-left [&_p]:mb-5 [&_p:last-child]:mb-0"
-            dangerouslySetInnerHTML={{ __html: cleanRich(project.description) }}
-          />
-        )}
-        <ShareButton title={project.title} image={project.cover_url} />
+      {/* Texto en una columna angosta al costado (izquierda), como en la referencia */}
+      <header className="px-5 md:px-10 pt-10 md:pt-14 pb-12 md:pb-16 grid md:grid-cols-[minmax(0,26rem)_1fr]">
+        <div className="text-left">
+          {category && <p className="eyebrow opacity-60 mb-3">{category.name}</p>}
+          <h1 className="font-display text-[length:min(var(--pt-size,40px),12vw)] italic font-light leading-tight">{project.title}</h1>
+          {project.disciplines && <p className="eyebrow mt-4 opacity-70 leading-relaxed">{project.disciplines}</p>}
+          {project.description && (
+            <div
+              className="mt-8 text-base md:text-[17px] leading-[1.75] [&_p]:mb-5 [&_p:last-child]:mb-0"
+              dangerouslySetInnerHTML={{ __html: cleanRich(project.description) }}
+            />
+          )}
+          <div className="mt-8 [&>div]:!mt-0 [&>div]:!items-start [&_ul]:!justify-start">
+            <ShareButton title={project.title} image={project.cover_url} />
+          </div>
+        </div>
       </header>
 
       {/* Fotos al 100% de ancho, una debajo de la otra */}

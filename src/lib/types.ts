@@ -42,6 +42,10 @@ export type About = {
   grid_title_size: number; // px del título en la grilla
   project_title_size: number; // px del título dentro de un proyecto
   home_title_size: number; // px del «Selected work» del Home
+  contact_title: string;
+  contact_text: string;
+  contact_note: string;
+  accent_color: string; // hex, título de Contacto
   text_scale: number; // % (100 = normal)
   bg_color: string; // hex, fondo del sitio
   text_color: string; // hex, color de texto del sitio
@@ -81,6 +85,10 @@ export const EMPTY_ABOUT: About = {
   grid_title_size: 13,
   project_title_size: 40,
   home_title_size: 32,
+  contact_title: "Get in touch",
+  contact_text: "I'm always open to new collaborations and opportunities for growth.",
+  contact_note: "CV available upon request.",
+  accent_color: "#4a7cff",
   text_scale: 100,
   bg_color: "#000000",
   text_color: "#ffffff",
